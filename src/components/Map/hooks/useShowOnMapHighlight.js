@@ -14,7 +14,7 @@ import { WHITE, ORANGE, BLACK } from '../../../consts/style.js';
  * guarantees the highlight is always rendered on top of every other layer.
  *
  * @param {Object} map - OpenLayers map instance
- * @param {Object} showOnMapFeatures - Features to highlight {layer, featureIds: [id1, id2, ...]}
+ * @param {Object} showOnMapFeatures - Features to show {layer, featureIds: [...], highlight?: boolean}
  * @param {Object} infoHighlightFeature - Currently viewed feature in info panel {feature: <OL Feature>}
  * @returns {Function} clearHighlights - Function to manually clear all highlights
  */
@@ -54,7 +54,7 @@ export function useShowOnMapHighlight(map, showOnMapFeatures, infoHighlightFeatu
 	/**
 	 * Build the appropriate highlight style based on geometry type.
 	 */
-	const buildHighlightStyle = (geometryType) => {
+	const buildHighlightStyle = geometryType => {
 		if (geometryType === 'Point' || geometryType === 'MultiPoint') {
 			return new Style({
 				image: new RegularShape({
@@ -78,7 +78,7 @@ export function useShowOnMapHighlight(map, showOnMapFeatures, infoHighlightFeatu
 		];
 	};
 
-	const applyHighlightToFeature = (feature) => {
+	const applyHighlightToFeature = feature => {
 		const geometry = feature.getGeometry();
 		if (!geometry) {
 			console.log('drop feature, no geometry: ', feature);
@@ -110,6 +110,7 @@ export function useShowOnMapHighlight(map, showOnMapFeatures, infoHighlightFeatu
 
 		// Clear previous highlights
 		clearHighlights();
+		if (showOnMapFeatures.highlight === false) return;
 
 		const { layer, featureIds } = showOnMapFeatures;
 		const source = layer.getSource();

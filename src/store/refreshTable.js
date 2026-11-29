@@ -3,7 +3,7 @@ import { iliImportComplete } from './iliImport.js';
 import { iliReverseComplete } from './iliReverse.js';
 import { getDbPath, reloadLayersByIds } from '../legacy/DBManage.js';
 import { layers } from '../legacy/globals.js';
-import { showMultipleOnMap } from './showOnMap.js';
+import { clearShowOnMap, showMultipleOnMap } from './showOnMap.js';
 import { showAlert } from './modalDialog.js';
 import {
 	startVirtMarkerRecalc,
@@ -38,9 +38,7 @@ const VIRT_MARKER_SUCCESS_MESSAGES = {
 };
 
 /**
- * Zoom the map to the extent of all features in the SGIO_ILI_DATA layer
- * by dispatching showMultipleOnMap — handled by MapComponent via useUnit($showOnMapFeatures).
- * Called after ILI import completes and layers are reloaded.
+ * Zoom the map to all defects after ILI layers are reloaded, without highlighting them.
  */
 function zoomToIliLayer() {
 	try {
@@ -50,18 +48,23 @@ function zoomToIliLayer() {
 		const source = iliLayer.getSource?.();
 		if (!source) return;
 
-		const features = source.getFeatures();
-		const featuresWithGeom = features.filter(f => f.getGeometry() != null);
-		if (featuresWithGeom.length === 0) return;
+		const featureIds = source
+			.getFeatures()
+			.filter(feature => {
+				const extent = feature.getGeometry()?.getExtent();
+				return extent?.every(Number.isFinite);
+			})
+			.map(feature => feature.id);
+		if (featureIds.length === 0) return;
 
-		const featureIds = featuresWithGeom.map(f => f.id);
-		showMultipleOnMap({ layer: iliLayer, featureIds });
+		showMultipleOnMap({ layer: iliLayer, featureIds, highlight: false });
 	} catch (err) {
 		console.warn('[ILI] zoomToIliLayer failed:', err);
 	}
 }
 
 iliImportComplete.watch(() => {
+	clearShowOnMap();
 	reloadLayersByIds(ILI_LAYER_IDS, layers).then(() => {
 		// Give the map a moment to render the new features before zooming
 		setTimeout(zoomToIliLayer, 500);
@@ -70,6 +73,7 @@ iliImportComplete.watch(() => {
 
 // Reload ILI layers after report reversal so the map reflects reversed coordinates
 iliReverseComplete.watch(() => {
+	clearShowOnMap();
 	reloadLayersByIds(ILI_LAYER_IDS, layers).then(() => {
 		setTimeout(zoomToIliLayer, 500);
 	});
