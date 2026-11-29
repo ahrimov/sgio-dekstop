@@ -212,7 +212,7 @@ export const ILIImportDialog = ({ dbPath }) => {
 			}
 		>
 			<CustomHeader>
-				<HeaderTitle>{currentStep === 0 ? 'Импорт отчетов из ВТД' : 'Выбрать'}</HeaderTitle>
+				<HeaderTitle>{currentStep === 0 ? 'Импорт отчетов из файлов XML' : 'Выбрать'}</HeaderTitle>
 				<ControlButton onClick={handleCancel} title="Закрыть" disabled={isRunning}>
 					<CloseOutlined />
 				</ControlButton>

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Table, Select } from 'antd';
 import { getFeaturesTotal } from '../../features/getDataForFeatures/getFeaturesTotal';
 import { getFeatureDatas } from '../../features/getDataForFeatures/getFeatureDatas';
+import { matchesTextSearch, normalizeTableFilters } from '../../features/getDataForFeatures/utils.js';
 import {
 	CaretLeftOutlined,
 	CaretRightOutlined,
@@ -100,10 +101,7 @@ export function FeatureTable({ layer }) {
 						return Number(featureVal) === val;
 					}
 
-					// Для строковых значений - поиск подстроки
-					return String(featureVal ?? '')
-						.toLowerCase()
-						.includes(String(val ?? '').toLowerCase());
+					return matchesTextSearch(featureVal, val);
 				});
 			});
 		}
@@ -353,41 +351,14 @@ export function FeatureTable({ layer }) {
 		return total;
 	}, [columns]);
 
-	const handleTableChange = (pagination, filters, sorter) => {
+	const handleTableChange = (pagination, filters, sorter, extra) => {
 		setPagination(p => ({
 			...p,
-			current: pagination.current ?? p.current,
+			current: extra?.action === 'filter' ? 1 : (pagination.current ?? p.current),
 			pageSize: pagination.pageSize ?? p.pageSize,
 		}));
 
-		// Преобразуем фильтры: для числовых полей извлекаем значение из массива
-		const processedFilters = {};
-		Object.entries(filters).forEach(([key, value]) => {
-			if (value === null || value === undefined) {
-				return;
-			}
-
-			// Находим тип поля
-			const atrib = layer.atribs.find(a => a.name === key);
-			const isNumeric =
-				atrib &&
-				(atrib.type === 'INTEGER' ||
-					atrib.type === 'FLOAT' ||
-					atrib.type === 'NUMBER' ||
-					atrib.type === 'DOUBLE');
-
-			// Для числовых полей: если массив с одним элементом, извлекаем число
-			if (isNumeric && Array.isArray(value) && value.length === 1) {
-				processedFilters[key] = value[0];
-			} else if (Array.isArray(value) && value.length === 0) {
-				// Пустой массив игнорируем
-				return;
-			} else {
-				processedFilters[key] = value;
-			}
-		});
-
-		setAntdFilters(processedFilters);
+		setAntdFilters(normalizeTableFilters(layer.atribs, filters));
 
 		setSorter({
 			field: sorter.field,
