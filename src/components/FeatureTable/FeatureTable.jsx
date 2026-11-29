@@ -519,10 +519,9 @@ export function FeatureTable({ layer }) {
 }
 
 function enumOptionsToFilters(options) {
-	return Object.entries(options).map(([value, label]) => ({
-		value,
-		text: label,
-	}));
+	return Object.entries(options)
+		.map(([value, label]) => ({ value, text: label }))
+		.sort((a, b) => a.text.localeCompare(b.text, 'ru', { sensitivity: 'base' }));
 }
 
 const TableContainer = styled.div`
