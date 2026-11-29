@@ -276,6 +276,7 @@ export function FeatureTable({ layer }) {
 					return {
 						...base,
 						filters: enumOptionsToFilters(atrib.options),
+						filterSearch: true,
 						filterMultiple: true,
 						filteredValue: antdFilters[atrib.name] || null,
 						filterIcon,
