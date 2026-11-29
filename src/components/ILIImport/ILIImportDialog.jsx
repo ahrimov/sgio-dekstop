@@ -167,7 +167,7 @@ export const ILIImportDialog = ({ dbPath }) => {
 			open={dialogOpen}
 			onCancel={handleCancel}
 			closable={false}
-			width={520}
+			width={676}
 			destroyOnClose
 			maskClosable={!isRunning}
 			footer={
@@ -282,7 +282,7 @@ export const ILIImportDialog = ({ dbPath }) => {
 										value: p.route_id,
 										label: formatPipelineLabel(p),
 									}))}
-									style={{ color: MEDIUM_DARK_BLUE, width: '330px' }}
+									style={{ color: MEDIUM_DARK_BLUE, width: '100%' }}
 								/>
 							</Form.Item>
 						</InlineRow>
