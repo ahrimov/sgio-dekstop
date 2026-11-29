@@ -5,7 +5,6 @@ import { getFeatureDatas } from '../../features/getDataForFeatures/getFeatureDat
 import {
 	CaretLeftOutlined,
 	CaretRightOutlined,
-	SearchOutlined,
 	StepBackwardOutlined,
 } from '@ant-design/icons';
 import { ColumnSearch } from './ColumnSearch.jsx';
@@ -14,6 +13,7 @@ import infoIcon from '../../assets/resources/images/assets/info.png';
 import showOnMapIcon from '../../assets/resources/images/assets/showOnMap.png';
 import deleteIcon from '../../assets/resources/images/assets/delete.png';
 import exportIcon from '../../assets/resources/images/assets/exportNAV.png';
+import filterIconImage from '../../assets/resources/images/assets/80/filter_light.png';
 import { showOnMap, showMultipleOnMap } from '../../store/showOnMap.js';
 import { showInfo } from '../../store/featuredInfoEvent.js';
 import { exportSelectedFeaturesToKML } from '../../features/KMLLayer/exportSelectedFeaturesToKML.js';
@@ -23,6 +23,8 @@ import { $tableRefreshTrigger } from '../../store/refreshTable.js';
 import styled from 'styled-components';
 import './FeatureTable.css';
 import { BaseMapButton } from '../MapButtons/BaseMapButton.jsx';
+
+const filterIcon = <img src={filterIconImage} alt="Фильтр" className="feature-table-filter-icon" />;
 
 export function FeatureTable({ layer }) {
 	const [features, setFeatures] = useState([]);
@@ -241,17 +243,7 @@ export function FeatureTable({ layer }) {
 								inputWidth={188}
 							/>
 						),
-						filterIcon: () => {
-							const isActive = antdFilters[atrib.name] !== undefined;
-							return (
-								<SearchOutlined
-									style={{
-										color: isActive ? '#1890ff' : undefined,
-										fontWeight: isActive ? 'bold' : 'normal',
-									}}
-								/>
-							);
-						},
+						filterIcon,
 					};
 				case 'INTEGER':
 				case 'FLOAT':
@@ -278,17 +270,7 @@ export function FeatureTable({ layer }) {
 								inputWidth={188}
 							/>
 						),
-						filterIcon: () => {
-							const isActive = antdFilters[atrib.name] !== undefined;
-							return (
-								<SearchOutlined
-									style={{
-										color: isActive ? '#1890ff' : undefined,
-										fontWeight: isActive ? 'bold' : 'normal',
-									}}
-								/>
-							);
-						},
+						filterIcon,
 					};
 				case 'ENUM':
 					return {
@@ -296,20 +278,7 @@ export function FeatureTable({ layer }) {
 						filters: enumOptionsToFilters(atrib.options),
 						filterMultiple: true,
 						filteredValue: antdFilters[atrib.name] || null,
-						filterIcon: () => {
-							const isActive =
-								antdFilters[atrib.name] !== undefined &&
-								Array.isArray(antdFilters[atrib.name]) &&
-								antdFilters[atrib.name].length > 0;
-							return (
-								<SearchOutlined
-									style={{
-										color: isActive ? '#1890ff' : undefined,
-										fontWeight: isActive ? 'bold' : 'normal',
-									}}
-								/>
-							);
-						},
+						filterIcon,
 					};
 				default:
 					return base;
@@ -617,17 +586,43 @@ const TableWrapper = styled.div`
 		min-width: 0 !important;
 	}
 
+	.ant-table-filter-column {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		min-width: 0;
+	}
+
+	.ant-table-filter-column > .ant-table-column-title {
+		width: 100%;
+	}
+
 	.ant-table-filter-trigger {
-		transition: all 0.2s ease-in-out;
+		box-sizing: border-box;
+		width: 24px;
+		height: 24px;
+		flex: none;
+		justify-content: center;
+		margin: 0;
+		padding: 0;
+		border: 1px solid #005d98;
+		border-radius: 50%;
+		background: #4c93c2 !important;
+		color: #ffffff !important;
+		transition: background-color 0.2s ease-in-out;
 	}
 
-	.ant-table-filter-trigger:hover {
-		background: rgb(0 0 0 / 0%) !important;
-	}
-
-	.ant-table-filter-trigger-container-open .ant-table-filter-trigger,
+	.ant-table-filter-trigger:hover,
 	.ant-table-filter-trigger.active {
-		background: rgb(0 0 0 / 0%) !important;
+		background: #ffaf30 !important;
+		color: #ffffff !important;
+	}
+
+	.feature-table-filter-icon {
+		width: 16px;
+		height: 16px;
+		object-fit: contain;
+		filter: brightness(0) invert(1);
 	}
 
 	.ant-table-thead th {
