@@ -233,6 +233,34 @@
 	</select>
 </data>
 
+<data id="CALC_CLEAR_DATA_COORDINATES" comment="Clear coordinates before ILI recalculation" schema="UTE" table="CALC_CALC_DEF">
+	<update>
+		<dbCommand>
+			<var name="P_REPORT_ID" type="Decimal"/>
+			<query>
+			UPDATE sgio_ili_data
+			SET x_coord = NULL, y_coord = NULL, z_coord = NULL,
+				tube_height = NULL, station = NULL
+			WHERE ili_inspection_id = {P_REPORT_ID}
+			</query>
+		</dbCommand>
+	</update>
+</data>
+
+<data id="CALC_CLEAR_PIPE_COORDINATES" comment="Clear pipe coordinates before ILI recalculation" schema="UTE" table="CALC_CALC_DEF">
+	<update>
+		<dbCommand>
+			<var name="P_REPORT_ID" type="Decimal"/>
+			<query>
+			UPDATE sgio_ili_pipe_length
+			SET x_coord_start = NULL, y_coord_start = NULL,
+				x_coord_end = NULL, y_coord_end = NULL
+			WHERE ili_inspection_id = {P_REPORT_ID}
+			</query>
+		</dbCommand>
+	</update>
+</data>
+
 <data id="CALC_CALC_DEF_3" comment="Update ILI data coordinates" schema="UTE" table="CALC_CALC_DEF">
 	<insert>
 		<dbCommand>

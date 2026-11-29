@@ -1,4 +1,11 @@
-import { dbReader, dbWriter } from '../sqlQueryEngine/dbExecutor.js';
+import {
+	dbReader,
+	dbWriter,
+	dbCommand,
+	beginTransaction,
+	commitTransaction,
+	rollbackTransaction,
+} from '../sqlQueryEngine/dbExecutor.js';
 import { IliInspCalc } from './iliInspCalc.js';
 import { buildPiketTable } from './routeGeometry.js';
 
@@ -122,43 +129,70 @@ export async function processIliInspCalc(db, params, sqlQueriesDir, onProgress) 
 
 	onProgress && onProgress('Запись координат в базу данных...', 60);
 
-	// Step 6: Write calculated coordinates (CALC_CALC_DEF_3)
-	console.log(`[IliInspCalcService] Step 6 — Writing ${resTab.rows.length} coordinate rows to DB...`);
-	await dbWriter(
-		db,
-		'UTE_SEM.xml#CALC_CALC_DEF_3',
-		'insert',
-		resTab.rows,
-		{ P_REPORT_ID },
-		sqlQueriesDir,
-		(current, total) => {
-			if (current % 100 === 0 || current === total) {
-				const pct = 60 + Math.round((current / total) * 20);
-				onProgress && onProgress(`Запись координат (${current}/${total})...`, pct);
-			}
-		}
-	);
-	console.log(`[IliInspCalcService] Step 6 — Coordinate write complete`);
-
-	onProgress && onProgress('Обновление длин труб...', 82);
-
-	// Step 7: Load pipe lengths and update their coordinates
-	const pipeLenResult = await dbReader(db, 'UTE_SEM.xml#CALC_CALC_DEF_5', { P_REPORT_ID }, sqlQueriesDir);
-	console.log(`[IliInspCalcService] Step 7 — Pipe lengths loaded: ${pipeLenResult.rows.length}`);
-
-	if (pipeLenResult.rows.length > 0) {
-		console.log(`[IliInspCalcService] Step 7 — Writing pipe length coordinates...`);
-		await dbWriter(
+	await beginTransaction(db);
+	try {
+		// Recalculation must also clear stale coordinates for rows no longer locatable.
+		await dbCommand(
 			db,
-			'UTE_SEM.xml#CALC_CALC_DEF_7',
-			'insert',
-			pipeLenResult.rows,
+			'UTE_SEM.xml#CALC_CLEAR_DATA_COORDINATES',
+			'update',
 			{ P_REPORT_ID },
 			sqlQueriesDir
 		);
-		console.log(`[IliInspCalcService] Step 7 — Pipe length coordinates written`);
-	} else {
-		console.warn('[IliInspCalcService] ⚠ Step 7 — No pipe lengths found. Pipe length geometry will be empty.');
+		await dbCommand(
+			db,
+			'UTE_SEM.xml#CALC_CLEAR_PIPE_COORDINATES',
+			'update',
+			{ P_REPORT_ID },
+			sqlQueriesDir
+		);
+
+		// Step 6: Write calculated coordinates (CALC_CALC_DEF_3)
+		console.log(`[IliInspCalcService] Step 6 — Writing ${resTab.rows.length} coordinate rows to DB...`);
+		await dbWriter(
+			db,
+			'UTE_SEM.xml#CALC_CALC_DEF_3',
+			'insert',
+			resTab.rows,
+			{ P_REPORT_ID },
+			sqlQueriesDir,
+			(current, total) => {
+				if (current % 100 === 0 || current === total) {
+					const pct = 60 + Math.round((current / total) * 20);
+					onProgress && onProgress(`Запись координат (${current}/${total})...`, pct);
+				}
+			}
+		);
+		console.log(`[IliInspCalcService] Step 6 — Coordinate write complete`);
+
+		onProgress && onProgress('Обновление длин труб...', 82);
+
+		// Step 7: Load pipe lengths and update their coordinates
+		const pipeLenResult = await dbReader(db, 'UTE_SEM.xml#CALC_CALC_DEF_5', { P_REPORT_ID }, sqlQueriesDir);
+		console.log(`[IliInspCalcService] Step 7 — Pipe lengths loaded: ${pipeLenResult.rows.length}`);
+
+		if (pipeLenResult.rows.length > 0) {
+			console.log(`[IliInspCalcService] Step 7 — Writing pipe length coordinates...`);
+			await dbWriter(
+				db,
+				'UTE_SEM.xml#CALC_CALC_DEF_7',
+				'insert',
+				pipeLenResult.rows,
+				{ P_REPORT_ID },
+				sqlQueriesDir
+			);
+			console.log(`[IliInspCalcService] Step 7 — Pipe length coordinates written`);
+		} else {
+			console.warn('[IliInspCalcService] ⚠ Step 7 — No pipe lengths found. Pipe length geometry will be empty.');
+		}
+		await commitTransaction(db);
+	} catch (error) {
+		try {
+			await rollbackTransaction(db);
+		} catch (rollbackError) {
+			console.error('[IliInspCalcService] Failed to roll back coordinate calculation:', rollbackError);
+		}
+		throw error;
 	}
 
 	onProgress && onProgress('Расчёт координат завершён', 100);

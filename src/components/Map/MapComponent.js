@@ -61,7 +61,8 @@ const MapComponent = () => {
 		const allFeatures = source.getFeatures();
 
 		// Находим все выбранные объекты
-		const foundFeatures = allFeatures.filter(feature => featureIds.includes(feature.id));
+		const selectedIds = new Set(featureIds.map(String));
+		const foundFeatures = allFeatures.filter(feature => selectedIds.has(String(feature.id)));
 
 		if (foundFeatures.length === 0) return;
 
@@ -71,8 +72,14 @@ const MapComponent = () => {
 			return geometry != null;
 		});
 
-		if (featuresWithGeometry.length === 0) {
-			showAlert('Внимание', 'У выбранных объектов нет геометрии');
+		if (featuresWithGeometry.length !== foundFeatures.length) {
+			clearShowOnMap();
+			showAlert(
+				'Внимание',
+				layer.id?.startsWith('SGIO_ILI_')
+					? 'Один или несколько выбранных объектов ВТД не имеют геопривязки. Центровка невозможна.'
+					: 'У выбранных объектов нет геометрии'
+			);
 			return;
 		}
 

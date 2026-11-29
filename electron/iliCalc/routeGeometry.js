@@ -444,7 +444,7 @@ export function buildPiketTable({ routeGeomWkt, markers = [], valves = [], fixed
 	for (const reper of fixedRepers) {
 		if (!reper.CALIBRATED_MEASURE) continue;
 		const measure = parseFloat(reper.CALIBRATED_MEASURE);
-		if (isNaN(measure)) continue;
+		if (isNaN(measure) || measure < 0 || measure > totalLength) continue;
 
 		const x = parseFloat(reper.X_COORD) || 0;
 		const y = parseFloat(reper.Y_COORD) || 0;

@@ -105,7 +105,7 @@ export class IliInspCalc {
 			const surveyMeasureMax = odometerOffsetM + odomMax;
 			console.log(`[IliInspCalc] DEBUG: survey MEASURE range after offset: ${surveyMeasureMin.toFixed(0)}..${surveyMeasureMax.toFixed(0)}m`);
 			if (surveyMeasureMin < piketStart || surveyMeasureMax > piketEnd) {
-				console.warn(`[IliInspCalc] ⚠ DEBUG: survey MEASURE range [${surveyMeasureMin.toFixed(0)}, ${surveyMeasureMax.toFixed(0)}] is OUTSIDE PIKET range [${piketStart.toFixed(0)}, ${piketEnd.toFixed(0)}] — defects will be dropped or placed at wrong location!`);
+				console.warn(`[IliInspCalc] Survey MEASURE range [${surveyMeasureMin.toFixed(0)}, ${surveyMeasureMax.toFixed(0)}] extends beyond PIKET range [${piketStart.toFixed(0)}, ${piketEnd.toFixed(0)}]; out-of-range objects will have no coordinates.`);
 			} else {
 				console.log(`[IliInspCalc] ✔ DEBUG: survey MEASURE range fits within PIKET range`);
 			}
@@ -225,12 +225,15 @@ export class IliInspCalc {
 	 */
 	static _interpolate(baseTab, dataTab, resTab, measureFldName, nearestDistFieldName, baseFldNames, dataFldNames, prevDataFldNames) {
 		let nextPiketIdx = 0;
-		// Counters for clamped rows (survey extends beyond route geometry)
-		let clampedBeforeStart = 0;
-		let clampedAfterEnd = 0;
+		let outsideBeforeStart = 0;
+		let outsideAfterEnd = 0;
 
 		for (const baseRow of baseTab.rows) {
-			const resRow = {};
+			// Write NULL coordinates for rows outside the route as well. This also clears
+			// endpoint coordinates left by an earlier calculation when recalculating.
+			const resRow = Object.fromEntries(
+				[...dataFldNames, ...prevDataFldNames].map(field => [field, null])
+			);
 			const measure = new Decimal(baseRow[measureFldName] || 0);
 
 			for (const fldName of baseFldNames) {
@@ -257,19 +260,10 @@ export class IliInspCalc {
 					}
 
 					if (nextPiketIdx === 0) {
-						// measure is before the first piket point — clamp to first piket point
-						// (survey starts before route geometry begins)
-						const firstPiketRow = dataTab.rows[0];
-						for (const fldName of dataFldNames) {
-							resRow[fldName] = firstPiketRow[fldName];
-						}
-						for (const fldName of prevDataFldNames) {
-							resRow[fldName] = firstPiketRow[fldName];
-						}
-						if (nearestDistFieldName) resRow[nearestDistFieldName] = nextMeasure.minus(measure).abs().toString();
+						// There is no point on the route for this measure.
 						resTab.rows.push(resRow);
 						rowWritten = true;
-						clampedBeforeStart++;
+						outsideBeforeStart++;
 						break;
 					}
 
@@ -312,19 +306,9 @@ export class IliInspCalc {
 			}
 
 			// Row exhausted PIKET without finding a point >= measure → beyond route end.
-			// Clamp to the last piket point instead of dropping.
 			if (!rowWritten && nextPiketIdx >= dataTab.rows.length && dataTab.rows.length > 0) {
-				const lastPiketRow = dataTab.rows[dataTab.rows.length - 1];
-				for (const fldName of dataFldNames) {
-					resRow[fldName] = lastPiketRow[fldName];
-				}
-				for (const fldName of prevDataFldNames) {
-					resRow[fldName] = lastPiketRow[fldName];
-				}
-				const lastMeasure = new Decimal(lastPiketRow[measureFldName] || 0);
-				if (nearestDistFieldName) resRow[nearestDistFieldName] = Decimal.min(measure.minus(lastMeasure).abs(), 999).toString();
 				resTab.rows.push(resRow);
-				clampedAfterEnd++;
+				outsideAfterEnd++;
 			}
 		}
 
@@ -333,18 +317,16 @@ export class IliInspCalc {
 		const written = resTab.rows.length;
 		console.log(
 			`[IliInspCalc] _interpolate: input=${total} rows → written=${written}, ` +
-			`clampedBeforeStart=${clampedBeforeStart}, clampedAfterEnd=${clampedAfterEnd}`
+			`outsideBeforeStart=${outsideBeforeStart}, outsideAfterEnd=${outsideAfterEnd}`
 		);
-		if (clampedBeforeStart > 0) {
+		if (outsideBeforeStart > 0) {
 			console.warn(
-				`[IliInspCalc] ⚠ ${clampedBeforeStart} rows clamped to route START (survey begins before route geometry). ` +
-				`These defects will appear at the route start point.`
+				`[IliInspCalc] ⚠ ${outsideBeforeStart} rows before the route start have no coordinates.`
 			);
 		}
-		if (clampedAfterEnd > 0) {
+		if (outsideAfterEnd > 0) {
 			console.warn(
-				`[IliInspCalc] ⚠ ${clampedAfterEnd} rows clamped to route END (survey extends beyond route geometry). ` +
-				`These defects will appear at the route end point.`
+				`[IliInspCalc] ⚠ ${outsideAfterEnd} rows after the route end have no coordinates.`
 			);
 		}
 

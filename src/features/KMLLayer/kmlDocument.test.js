@@ -41,6 +41,20 @@ const mark = (fields = '', geometry = point) =>
 	`<Placemark><ExtendedData>${fields}</ExtendedData>${geometry}</Placemark>`;
 const format = new KML();
 const projection = 'EPSG:3857';
+
+test('KML keeps an ILI object without georeferencing and omits coordinates', () => {
+	const feature = new Feature();
+	feature.setProperties({ ili_data_id: 123, feature_description: 'Вне оси' });
+	const kml = formatKMLForExport(format.writeFeatures([feature]), {
+		table: 'sgio_ili_data',
+		atribs: [{ name: 'ili_data_id' }, { name: 'feature_description' }],
+	});
+	const xml = new DOMParser().parseFromString(kml, 'application/xml');
+	assert.equal(kmlElements(xml, 'Placemark').length, 1);
+	assert.equal(kmlElements(xml, 'coordinates').length, 0);
+	assert.ok(kml.includes('Вне оси'));
+});
+
 function load(content) {
 	const doc = new DOMParser().parseFromString(content, 'application/xml');
 	const features = format.readFeatures(content, { featureProjection: projection });
