@@ -83,10 +83,6 @@ export const ILIImportDialog = ({ dbPath }) => {
 		}
 	}, [form]);
 
-	const handlePrevStep = useCallback(() => {
-		setCurrentStep(0);
-	}, []);
-
 	const handleRouteTypeChange = useCallback(value => {
 		setSelectedRouteType(value);
 	}, []);
@@ -101,6 +97,17 @@ export const ILIImportDialog = ({ dbPath }) => {
 		},
 		[dbPath]
 	);
+
+	const handleCancel = useCallback(() => {
+		if (!isRunning) {
+			closeIliImportDialog();
+			form.resetFields();
+			setXmlFilePath('');
+			setCurrentStep(0);
+			setSelectedRouteType(null);
+			setPipelines([]);
+		}
+	}, [isRunning, form]);
 
 	const handleSubmit = useCallback(async () => {
 		try {
@@ -127,13 +134,16 @@ export const ILIImportDialog = ({ dbPath }) => {
 				'Нет'
 			);
 
-			if (confirmed) {
-				try {
-					await deleteAllInspections(dbPath);
-					await executeImport(params);
-				} catch (err) {
-					iliImportError(err);
-				}
+			if (!confirmed) {
+				handleCancel();
+				return;
+			}
+
+			try {
+				await deleteAllInspections(dbPath);
+				await executeImport(params);
+			} catch (err) {
+				iliImportError(err);
 			}
 		} catch (err) {
 			if (err?.errorFields) {
@@ -141,18 +151,7 @@ export const ILIImportDialog = ({ dbPath }) => {
 			}
 			iliImportError(err);
 		}
-	}, [dbPath, form, executeImport, pipelines]);
-
-	const handleCancel = useCallback(() => {
-		if (!isRunning) {
-			closeIliImportDialog();
-			form.resetFields();
-			setXmlFilePath('');
-			setCurrentStep(0);
-			setSelectedRouteType(null);
-			setPipelines([]);
-		}
-	}, [isRunning, form]);
+	}, [dbPath, form, executeImport, handleCancel, pipelines]);
 
 	const formatPipelineLabel = pipeline => {
 		const desc = pipeline.description || `Участок ${pipeline.route_id}`;
@@ -201,7 +200,7 @@ export const ILIImportDialog = ({ dbPath }) => {
 							</button>
 							<button
 								className="modal-dialog-button modal-dialog-button-cancel"
-								onClick={handlePrevStep}
+								onClick={handleCancel}
 								disabled={isRunning}
 							>
 								Отмена
