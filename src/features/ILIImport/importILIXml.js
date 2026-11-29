@@ -12,7 +12,7 @@ import {
 
 /**
  * Run the ILI XML import process.
- * If params.doCalcCoordinates is true, also runs coordinate calculation after import.
+ * Runs coordinate calculation after import.
  *
  * @param {string} dbPath - Path to the Spatialite database
  * @param {object} params - Import parameters from the dialog form
@@ -25,7 +25,6 @@ import {
  * @param {string} [params.format] - Report format
  * @param {string} [params.sourceGcl] - Source GCL
  * @param {string} [params.model] - Tool model
- * @param {boolean} [params.doCalcCoordinates] - Whether to run coordinate calculation after import
  */
 export async function runIliXmlImport(dbPath, params) {
 	startIliImport();
@@ -51,51 +50,57 @@ export async function runIliXmlImport(dbPath, params) {
 		}
 	}
 
-	// Phase 2: Run coordinate calculation if requested and we have an inspection ID
-	if (params.doCalcCoordinates && importResult?.inspectionId) {
-		let unsubscribeCalc;
-		try {
-			if (window.electronAPI?.onIliCalcProgress) {
-				unsubscribeCalc = window.electronAPI.onIliCalcProgress(({ step, message, percent }) => {
-					updateIliImportProgress({ step, message, percent });
-				});
-			}
-
-			updateIliImportProgress({
-				step: 'calc',
-				message: 'Расчёт координат дефектов...',
-				percent: 0,
+	// Phase 2: Calculate coordinates for the imported inspection
+	let unsubscribeCalc;
+	try {
+		if (window.electronAPI?.onIliCalcProgress) {
+			unsubscribeCalc = window.electronAPI.onIliCalcProgress(({ step, message, percent }) => {
+				updateIliImportProgress({ step, message, percent });
 			});
+		}
 
-			const calcParams = {
-				inspectionId: importResult.inspectionId,
-				routeId: params.routeId,
-				// DEBUG: log what is passed to coordinate calc to verify kmStart presence
-				// TODO: kmStart should be passed here for correct odometer offset in fallback mode
-			};
-			console.log('[ILI Debug] calcParams sent to ili-calc-coordinates:', JSON.stringify(calcParams));
-			console.log('[ILI Debug] params.kmStart available but NOT passed:', params.kmStart, '| params.kmEnd:', params.kmEnd);
-	
-			await window.electronAPI.iliCalcCoordinates(dbPath, calcParams);
+		updateIliImportProgress({
+			step: 'calc',
+			message: 'Расчёт координат дефектов...',
+			percent: 0,
+		});
 
-			updateIliImportProgress({
-				step: 'calc',
-				message: 'Расчёт координат завершён',
-				percent: 100,
-			});
-		} catch (calcErr) {
-			// Coordinate calculation failure is non-fatal — import already succeeded.
-			// Log the error and continue so the user still gets the imported data.
-			console.error('ILI coordinate calculation failed:', calcErr);
-			updateIliImportProgress({
-				step: 'calc',
-				message: `Ошибка расчёта координат: ${calcErr?.message ?? calcErr}`,
-				percent: 0,
-			});
-		} finally {
-			if (unsubscribeCalc) {
-				unsubscribeCalc();
-			}
+		const calcParams = {
+			inspectionId: importResult.inspectionId,
+			routeId: params.routeId,
+			// DEBUG: log what is passed to coordinate calc to verify kmStart presence
+			// TODO: kmStart should be passed here for correct odometer offset in fallback mode
+		};
+		console.log(
+			'[ILI Debug] calcParams sent to ili-calc-coordinates:',
+			JSON.stringify(calcParams)
+		);
+		console.log(
+			'[ILI Debug] params.kmStart available but NOT passed:',
+			params.kmStart,
+			'| params.kmEnd:',
+			params.kmEnd
+		);
+
+		await window.electronAPI.iliCalcCoordinates(dbPath, calcParams);
+
+		updateIliImportProgress({
+			step: 'calc',
+			message: 'Расчёт координат завершён',
+			percent: 100,
+		});
+	} catch (calcErr) {
+		// Coordinate calculation failure is non-fatal — import already succeeded.
+		// Log the error and continue so the user still gets the imported data.
+		console.error('ILI coordinate calculation failed:', calcErr);
+		updateIliImportProgress({
+			step: 'calc',
+			message: `Ошибка расчёта координат: ${calcErr?.message ?? calcErr}`,
+			percent: 0,
+		});
+	} finally {
+		if (unsubscribeCalc) {
+			unsubscribeCalc();
 		}
 	}
 

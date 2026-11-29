@@ -3,14 +3,13 @@ import { Modal, Form, Select, Space, Alert } from 'antd';
 import { CloseOutlined, UploadOutlined } from '@ant-design/icons';
 import { useUnit } from 'effector-react';
 import styled from 'styled-components';
+import { $iliImportState, closeIliImportDialog, iliImportError } from '../../store/iliImport';
 import {
-	$iliImportState,
-	closeIliImportDialog,
-	iliImportError,
-} from '../../store/iliImport';
-import { runIliXmlImport, selectIliXmlFile, loadRoutesByType } from '../../features/ILIImport/importILIXml';
+	runIliXmlImport,
+	selectIliXmlFile,
+	loadRoutesByType,
+} from '../../features/ILIImport/importILIXml';
 import { DARK_BLUE, MEDIUM_DARK_BLUE } from '../../consts/style';
-import Checkbox from 'antd/es/checkbox/Checkbox';
 import { showConfirm } from '../../store/modalDialog';
 import '../ModalDialog/ModalDialog.css';
 
@@ -88,17 +87,20 @@ export const ILIImportDialog = ({ dbPath }) => {
 		setCurrentStep(0);
 	}, []);
 
-	const handleRouteTypeChange = useCallback((value) => {
+	const handleRouteTypeChange = useCallback(value => {
 		setSelectedRouteType(value);
 	}, []);
 
-	const executeImport = useCallback(async (params) => {
-		try {
-			await runIliXmlImport(dbPath, params);
-		} catch (err) {
-			iliImportError(err);
-		}
-	}, [dbPath]);
+	const executeImport = useCallback(
+		async params => {
+			try {
+				await runIliXmlImport(dbPath, params);
+			} catch (err) {
+				iliImportError(err);
+			}
+		},
+		[dbPath]
+	);
 
 	const handleSubmit = useCallback(async () => {
 		try {
@@ -116,7 +118,6 @@ export const ILIImportDialog = ({ dbPath }) => {
 				format: 'xml',
 				sourceGcl: '',
 				model: '',
-				doCalcCoordinates: values.doCalcCoordinates !== false,
 			};
 
 			const confirmed = await showConfirm(
@@ -153,7 +154,7 @@ export const ILIImportDialog = ({ dbPath }) => {
 		}
 	}, [isRunning, form]);
 
-	const formatPipelineLabel = (pipeline) => {
+	const formatPipelineLabel = pipeline => {
 		const desc = pipeline.description || `Участок ${pipeline.route_id}`;
 		const begin = pipeline.station_begin != null ? pipeline.station_begin : '?';
 		const end = pipeline.station_end != null ? pipeline.station_end : '?';
@@ -211,7 +212,7 @@ export const ILIImportDialog = ({ dbPath }) => {
 			}
 		>
 			<CustomHeader>
-				<HeaderTitle>{currentStep === 0 ? "Импорт отчетов из ВТД" : "Выбрать"}</HeaderTitle>
+				<HeaderTitle>{currentStep === 0 ? 'Импорт отчетов из ВТД' : 'Выбрать'}</HeaderTitle>
 				<ControlButton onClick={handleCancel} title="Закрыть" disabled={isRunning}>
 					<CloseOutlined />
 				</ControlButton>
@@ -229,13 +230,7 @@ export const ILIImportDialog = ({ dbPath }) => {
 					/>
 				)}
 
-				<StyledForm
-					form={form}
-					layout="vertical"
-					initialValues={{
-						doCalcCoordinates: true,
-					}}
-				>
+				<StyledForm form={form} layout="vertical">
 					{/* ===== STEP 1: File Selection ===== */}
 					<div style={{ display: currentStep === 0 ? 'block' : 'none' }}>
 						<Form.Item
@@ -291,12 +286,6 @@ export const ILIImportDialog = ({ dbPath }) => {
 								/>
 							</Form.Item>
 						</InlineRow>
-
-						<Form.Item name="doCalcCoordinates" valuePropName="checked" style={{ marginBottom: 0 }}>
-							<Checkbox disabled={isRunning} style={{ color: MEDIUM_DARK_BLUE }}>
-								Рассчитать координаты после импорта
-							</Checkbox>
-						</Form.Item>
 					</div>
 				</StyledForm>
 			</BodyWrapper>
@@ -425,8 +414,8 @@ const FileButton = styled.button`
 	transition: all 0.2s ease;
 
 	&:hover:not(:disabled) {
-		background: #FFAF30;
-		border-color: #FFAF30;
+		background: #ffaf30;
+		border-color: #ffaf30;
 	}
 
 	&:disabled {
