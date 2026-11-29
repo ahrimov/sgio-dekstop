@@ -210,7 +210,7 @@ const MapComponent = () => {
 
 				<MapButtonsContainer />
 
-				<BottomLeftButtonsContainer />
+				<BottomLeftButtonsContainer map={map} />
 
 				<ScaleText map={map} />
 				<div className="map-network-status" role="status" aria-live="polite">

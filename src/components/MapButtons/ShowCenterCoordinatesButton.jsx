@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import { useUnit } from 'effector-react';
 import { BaseMapButton } from './BaseMapButton.jsx';
@@ -35,29 +35,22 @@ function formatCoordinates(lat, lon) {
 	};
 }
 
-export function ShowCenterCoordinatesButton() {
+export function ShowCenterCoordinatesButton({ map }) {
 	const showCrosshair = useUnit($showCrosshair);
 	const [coordinates, setCoordinates] = useState({ lat: '', lon: '' });
 
 	const handleClick = () => {
 		toggleCrosshair();
-
-		if (!showCrosshair && window.map) {
-			const center = window.map.getView().getCenter();
-			const lon = (center[0] * 180) / 20037508.34;
-			const lat =
-				(Math.atan(Math.exp((center[1] * Math.PI) / 20037508.34)) * 360) / Math.PI - 90;
-
-			setCoordinates(formatCoordinates(lat, lon));
-		}
 	};
 
 	// Обновляем координаты при движении карты
-	React.useEffect(() => {
-		if (!window.map || !showCrosshair) return;
+	useEffect(() => {
+		if (!map || !showCrosshair) return;
 
 		const updateCoordinates = () => {
-			const center = window.map.getView().getCenter();
+			const center = map.getView().getCenter();
+			if (!center) return;
+
 			const lon = (center[0] * 180) / 20037508.34;
 			const lat =
 				(Math.atan(Math.exp((center[1] * Math.PI) / 20037508.34)) * 360) / Math.PI - 90;
@@ -66,18 +59,15 @@ export function ShowCenterCoordinatesButton() {
 		};
 
 		updateCoordinates();
-		console.log('updateCoordinates');
 
-		window.map.on('pointerdrag', updateCoordinates);
-		window.map.on('moveend', updateCoordinates);
+		map.on('pointerdrag', updateCoordinates);
+		map.on('moveend', updateCoordinates);
 
 		return () => {
-			if (window.map) {
-				window.map.un('pointerdrag', updateCoordinates);
-				window.map.un('moveend', updateCoordinates);
-			}
+			map.un('pointerdrag', updateCoordinates);
+			map.un('moveend', updateCoordinates);
 		};
-	}, [showCrosshair]);
+	}, [map, showCrosshair]);
 
 	return (
 		<>
