@@ -222,12 +222,15 @@
 			<query>
 			SELECT ili_data_id "ILI_DATA_ID", absolute_odometer "ABSOLUTE_ODOMETER",
 				calibrated_measure "MEASURE",
-				control_point_lf "CONTROL_POINT_LF", certainty_interval "ACCURACY",
+				control_point_lf "CONTROL_POINT_LF", ref_event_id "REF_EVENT_ID",
+				certainty_interval "ACCURACY",
 				NULL "EVENT_ID"
 			FROM sgio_ili_data d
 			WHERE d.ili_inspection_id = {P_REPORT_ID}
 			AND absolute_odometer IS NOT NULL
-			ORDER BY absolute_odometer
+			ORDER BY absolute_odometer,
+				CASE WHEN control_point_lf = 'Y' THEN 0 ELSE 1 END,
+				calibrated_measure, ili_data_id
 			</query>
 		</dbQuery>
 	</select>
@@ -242,6 +245,7 @@
 			SET x_coord = NULL, y_coord = NULL, z_coord = NULL,
 				tube_height = NULL, station = NULL
 			WHERE ili_inspection_id = {P_REPORT_ID}
+				AND COALESCE(ref_event_id, 0) != -999
 			</query>
 		</dbCommand>
 	</update>
@@ -284,6 +288,7 @@
 				station = {STATION},
 				pipe_measure = {MEASURE}
 			WHERE ili_data_id = {ILI_DATA_ID}
+				AND COALESCE(ref_event_id, 0) != -999
 			</query>
 		</dbCommand>
 	</insert>
@@ -296,13 +301,30 @@
 			<query>
 			SELECT p.ili_pipe_length_id "ILI_PIPE_LENGTH_ID", p.weld_number "WELD_NUMBER",
 				NULL "EVENT_ID",
-				d1.x_coord "X_COORD", d1.y_coord "Y_COORD",
+				COALESCE(start_reper.x_coord, d1.x_coord) "X_COORD",
+				COALESCE(start_reper.y_coord, d1.y_coord) "Y_COORD",
 				d1.ds_weld_distance "ODOM_LENGTH",
-				d2.pipe_measure - d1.pipe_measure "LENGTH",
-				d2.x_coord "NEXT_X_COORD", d2.y_coord "NEXT_Y_COORD"
+				COALESCE(end_reper.calibrated_measure, d2.pipe_measure) -
+					COALESCE(start_reper.calibrated_measure, d1.pipe_measure) "LENGTH",
+				COALESCE(end_reper.x_coord, d2.x_coord) "NEXT_X_COORD",
+				COALESCE(end_reper.y_coord, d2.y_coord) "NEXT_Y_COORD"
 			FROM sgio_ili_pipe_length p
 			JOIN sgio_ili_data d1 ON p.ili_inspection_id = d1.ili_inspection_id AND p.weld_number = d1.weld_number AND d1.anomaly_type_cl = 5001
 			JOIN sgio_ili_data d2 ON p.ili_inspection_id = d2.ili_inspection_id AND p.weld_number = d2.us_weld_number AND d2.anomaly_type_cl = 5001
+			LEFT JOIN sgio_ili_data start_reper ON start_reper.ili_data_id = (
+				SELECT r.ili_data_id FROM sgio_ili_data r
+				WHERE r.ili_inspection_id = p.ili_inspection_id
+					AND r.ref_event_id = -999 AND r.control_point_lf = 'Y'
+					AND r.absolute_odometer = d1.absolute_odometer
+				ORDER BY r.calibrated_measure ASC LIMIT 1
+			)
+			LEFT JOIN sgio_ili_data end_reper ON end_reper.ili_data_id = (
+				SELECT r.ili_data_id FROM sgio_ili_data r
+				WHERE r.ili_inspection_id = p.ili_inspection_id
+					AND r.ref_event_id = -999 AND r.control_point_lf = 'Y'
+					AND r.absolute_odometer = d2.absolute_odometer
+				ORDER BY r.calibrated_measure DESC LIMIT 1
+			)
 			WHERE p.ili_inspection_id = {P_REPORT_ID}
 			ORDER BY d1.absolute_odometer
 			</query>
@@ -582,18 +604,16 @@
 
   <!-- ===== Virtual Reper CRUD (SQLite-adapted from PODS_ILI_REPER) ===== -->
 
-  <data table="sgio_ili_data" schema="SGIO" id="SGIO_VIRT_MARKER#delete-dupes" comment="Delete nearby virtual repers before insert (dedup by odometer and calibrated_measure)">
+  <data table="sgio_ili_data" schema="SGIO" id="SGIO_VIRT_MARKER#delete-dupes" comment="Delete a virtual reper only at the same route position">
     <update>
       <dbCommand>
-        <var name="ABSOLUTE_ODOMETER" type="Decimal"/>
         <var name="V_MEASURE" type="Decimal"/>
+        <var name="ILI_INSPECTION_ID" type="Decimal"/>
         <query>
           DELETE FROM sgio_ili_data
           WHERE feature_description='Виртуальный репер'
-          AND (
-            abs(absolute_odometer - {ABSOLUTE_ODOMETER}) &lt; 10
-            OR abs(calibrated_measure - {V_MEASURE}) &lt; 10
-          )
+          AND ili_inspection_id = {ILI_INSPECTION_ID}
+          AND calibrated_measure = {V_MEASURE}
         </query>
       </dbCommand>
     </update>

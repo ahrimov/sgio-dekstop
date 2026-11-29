@@ -24,12 +24,42 @@ export class IliInspCalc {
 		const dataTab = ds.Tables.DATA;
 		const resTab = { rows: [] };
 
-		const repers = dataTab.rows.filter(
-			e =>
-				e.CONTROL_POINT_LF === 'Y' &&
-				parseFloat(e.MEASURE) > 0 &&
-				parseFloat(e.ABSOLUTE_ODOMETER) > 0
+		const validReper = row =>
+			row.CONTROL_POINT_LF === 'Y' &&
+			row.MEASURE != null &&
+			row.ABSOLUTE_ODOMETER != null &&
+			Number.isFinite(Number(row.MEASURE)) &&
+			Number.isFinite(Number(row.ABSOLUTE_ODOMETER)) &&
+			Number(row.MEASURE) >= 0 &&
+			Number(row.ABSOLUTE_ODOMETER) >= 0;
+		const virtualRepers = dataTab.rows.filter(
+			row => validReper(row) && Number(row.REF_EVENT_ID) === -999
 		);
+		const repers = [];
+		for (const row of dataTab.rows) {
+			if (row.CONTROL_POINT_LF !== 'Y') continue;
+			const conflictsWithVirtualReper =
+				validReper(row) &&
+				Number(row.REF_EVENT_ID) !== -999 &&
+				virtualRepers.some(virtual => {
+					const odometerOrder = new Decimal(row.ABSOLUTE_ODOMETER).comparedTo(
+						virtual.ABSOLUTE_ODOMETER
+					);
+					const routeOrder = new Decimal(row.MEASURE).comparedTo(virtual.MEASURE);
+					return (
+						odometerOrder === 0 ||
+						(odometerOrder > 0 && routeOrder <= 0) ||
+						(odometerOrder < 0 && routeOrder >= 0)
+					);
+				});
+			if (!validReper(row) || conflictsWithVirtualReper) {
+				// Keep the row and its odometer, but recalculate its position relative
+				// to the virtual marker instead of pulling objects backwards along the route.
+				row.CONTROL_POINT_LF = 'N';
+				continue;
+			}
+			repers.push(row);
+		}
 
 		if (repers.length === 0) {
 			// ── Fallback: no control points ──────────────────────────────────────
@@ -143,6 +173,28 @@ export class IliInspCalc {
 				prev = i;
 			}
 			this._processRange(dataTab, prev, i - 1, avgDd);
+
+			// Equal odometer values at different fixed repers describe a stretched
+			// interval. Point objects at that odometer belong halfway along it.
+			const equalOdometerRepers = new Map();
+			for (const reper of repers) {
+				const odometer = new Decimal(reper.ABSOLUTE_ODOMETER).toString();
+				const measures = equalOdometerRepers.get(odometer) || [];
+				measures.push(new Decimal(reper.MEASURE));
+				equalOdometerRepers.set(odometer, measures);
+			}
+			for (const row of dataTab.rows) {
+				if (row.CONTROL_POINT_LF === 'Y') continue;
+				const measures = equalOdometerRepers.get(
+					new Decimal(row.ABSOLUTE_ODOMETER).toString()
+				);
+				if (measures?.length > 1) {
+					row.MEASURE = Decimal.min(...measures)
+						.plus(Decimal.max(...measures))
+						.div(2)
+						.toString();
+				}
+			}
 		}
 
 		// Interpolate coordinates from piket table
@@ -224,7 +276,6 @@ export class IliInspCalc {
 	 * interpolate X, Y, Z, DEPTH, STATION coordinates.
 	 */
 	static _interpolate(baseTab, dataTab, resTab, measureFldName, nearestDistFieldName, baseFldNames, dataFldNames, prevDataFldNames) {
-		let nextPiketIdx = 0;
 		let outsideBeforeStart = 0;
 		let outsideAfterEnd = 0;
 
@@ -241,6 +292,9 @@ export class IliInspCalc {
 			}
 
 			let rowWritten = false;
+			// Equal-odometer repers can make calculated measures non-monotonic.
+			// Find the bracket for each row independently instead of advancing one cursor.
+			let nextPiketIdx = this._findNextPiketIndex(dataTab.rows, measureFldName, measure);
 			for (; nextPiketIdx < dataTab.rows.length; nextPiketIdx++) {
 				const nextPiketRow = dataTab.rows[nextPiketIdx];
 				const nextMeasure = new Decimal(nextPiketRow[measureFldName] || 0);
@@ -331,5 +385,17 @@ export class IliInspCalc {
 		}
 
 		return resTab;
+	}
+
+	static _findNextPiketIndex(rows, measureField, measure) {
+		let left = 0;
+		let right = rows.length;
+		while (left < right) {
+			const middle = Math.floor((left + right) / 2);
+			const candidate = new Decimal(rows[middle][measureField] || 0);
+			if (candidate.greaterThanOrEqualTo(measure)) right = middle;
+			else left = middle + 1;
+		}
+		return left;
 	}
 }

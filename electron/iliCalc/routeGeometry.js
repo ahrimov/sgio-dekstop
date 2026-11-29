@@ -442,7 +442,7 @@ export function buildPiketTable({ routeGeomWkt, markers = [], valves = [], fixed
 	// Add manually fixed repers (ref_event_id = -999)
 	let fixedReperCount = 0;
 	for (const reper of fixedRepers) {
-		if (!reper.CALIBRATED_MEASURE) continue;
+		if (reper.CALIBRATED_MEASURE == null) continue;
 		const measure = parseFloat(reper.CALIBRATED_MEASURE);
 		if (isNaN(measure) || measure < 0 || measure > totalLength) continue;
 

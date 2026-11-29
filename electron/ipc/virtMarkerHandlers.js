@@ -14,7 +14,7 @@ export function registerVirtMarkerIpc() {
 	 * IPC: ili-virt-marker-insert
 	 * Inserts a new virtual reper into sgio_ili_data.
 	 * 1. Gets ili_inspection_id from the DB (LIMIT 1 — single inspection per project).
-	 * 2. Deletes nearby duplicate virtual repers (dedup).
+	 * 2. Replaces an existing virtual reper only at the same route position.
 	 * 3. Inserts the new record.
 	 *
 	 * @param {string} dbPath
@@ -47,14 +47,14 @@ export function registerVirtMarkerIpc() {
 		const inspectionId = inspRows[0].ili_inspection_id;
 		console.log('[VirtMarker IPC] Using inspectionId:', inspectionId);
 
-		// Step 1: Remove any nearby duplicate virtual repers
+		// Step 1: Replace a marker at the same route position, regardless of odometer.
 		await dbCommand(
 			db,
 			'UTE_SEM.xml#SGIO_VIRT_MARKER#delete-dupes',
 			'update',
 			{
-				ABSOLUTE_ODOMETER: params.absoluteOdometer ?? 0,
 				V_MEASURE: params.vMeasure,
+				ILI_INSPECTION_ID: inspectionId,
 			},
 			sqlQueriesDir
 		);
