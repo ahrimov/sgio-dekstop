@@ -20,6 +20,8 @@ import {
 } from './hooks/index.js';
 import { InfoAttributeHeader, GeometryEditActions } from './components/index.js';
 
+const POSITION_STORAGE_KEY = 'infoAttributeWindowPosition';
+
 function decimalToDMS(decimal) {
 	const absolute = Math.abs(decimal);
 	const degrees = Math.floor(absolute);
@@ -142,14 +144,37 @@ export function InfoAttributeView({
 
 	const { isMaximized } = useWindowControls({ windowId });
 
-	const initialPosition = useMemo(() => {
+	const [initialPosition, setInitialPosition] = useState(() => {
 		if (typeof window === 'undefined') return { x: 100, y: 100 };
 		const windowWidth = window.innerWidth;
 		const modalWidth = 650;
-		return {
+		const defaultPosition = {
 			x: Math.max(0, (windowWidth - modalWidth) / 2),
 			y: 100,
 		};
+
+		try {
+			const savedPosition = JSON.parse(window.localStorage.getItem(POSITION_STORAGE_KEY));
+			if (Number.isFinite(savedPosition?.x) && Number.isFinite(savedPosition?.y)) {
+				return {
+					x: Math.max(0, Math.min(savedPosition.x, windowWidth - modalWidth)),
+					y: Math.max(0, Math.min(savedPosition.y, window.innerHeight - 40)),
+				};
+			}
+		} catch (error) {
+			console.warn('Не удалось восстановить положение панели свойств:', error);
+		}
+
+		return defaultPosition;
+	});
+
+	const handlePositionChange = useCallback(position => {
+		setInitialPosition(position);
+		try {
+			window.localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(position));
+		} catch (error) {
+			console.warn('Не удалось сохранить положение панели свойств:', error);
+		}
 	}, []);
 
 	useFeatureData(
@@ -241,6 +266,7 @@ export function InfoAttributeView({
 			width={650}
 			windowId={windowId}
 			onClose={handleClose}
+			onPositionChange={handlePositionChange}
 			showControls={true}
 			titleWidth={'400px'}
 			isMultiple={false}

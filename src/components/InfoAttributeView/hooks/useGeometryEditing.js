@@ -69,7 +69,7 @@ export function useGeometryEditing(feature, layer, featureId, setFeature, setLoa
 			return;
 		}
 
-		startGeometryEdit({ feature, layer });
+		startGeometryEdit({ feature, layer, fromProperties: true });
 	}, [feature, handleCancelEditGeometry, isGeometryEditing, layer]);
 
 	return {

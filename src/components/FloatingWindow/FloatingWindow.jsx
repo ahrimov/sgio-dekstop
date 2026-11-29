@@ -17,6 +17,7 @@ const FloatingWindow = ({
 	height,
 	titleWidth,
 	onClose,
+	onPositionChange,
 	windowId,
 	showControls = true,
 	showMinMax = true,
@@ -40,6 +41,7 @@ const FloatingWindow = ({
 	const [isDragging, setIsDragging] = useState(false);
 	const [isResizing, setIsResizing] = useState(false);
 	const dragOffset = useRef({ x: 0, y: 0 });
+	const lastDragPosition = useRef(null);
 	const resizeStart = useRef({ x: 0, y: 0, width: 0, height: 0 });
 	const [size, setSize] = useState({ width, height });
 	const initialHeightRef = useRef(null);
@@ -130,6 +132,7 @@ const FloatingWindow = ({
 				);
 
 				move({ x: newX, y: newY });
+				lastDragPosition.current = { x: newX, y: newY };
 			} else if (isResizing) {
 				const deltaX = e.clientX - resizeStart.current.x;
 				const deltaY = e.clientY - resizeStart.current.y;
@@ -159,13 +162,28 @@ const FloatingWindow = ({
 				});
 			}
 		},
-		[isDragging, isResizing, isMaximized, move]
+		[
+			isDragging,
+			isResizing,
+			isMaximized,
+			move,
+			bounds?.x,
+			bounds?.y,
+			height,
+			initialPosition.x,
+			initialPosition.y,
+			width,
+		]
 	);
 
 	const handleMouseUp = useCallback(() => {
+		if (isDragging && lastDragPosition.current) {
+			onPositionChange?.(lastDragPosition.current);
+			lastDragPosition.current = null;
+		}
 		setIsDragging(false);
 		setIsResizing(false);
-	}, []);
+	}, [isDragging, onPositionChange]);
 
 	useEffect(() => {
 		if (isDragging || isResizing) {

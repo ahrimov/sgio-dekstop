@@ -25,14 +25,14 @@ $windows
 			id,
 			title,
 			bounds: {
-				x: initialBounds.x || 100,
-				y: initialBounds.y || 100,
+				x: initialBounds.x ?? 100,
+				y: initialBounds.y ?? 100,
 				width: initialBounds.width || 400,
 				height: initialBounds.height || 300,
 			},
 			oldBounds: {
-				x: initialBounds.x || 100,
-				y: initialBounds.y || 100,
+				x: initialBounds.x ?? 100,
+				y: initialBounds.y ?? 100,
 				width: initialBounds.width || 400,
 				height: initialBounds.height || 300,
 			},
@@ -55,7 +55,8 @@ $windows
 	})
 
 	.on(windowClosed, (windows, id) => {
-		const { [id]: _, ...rest } = windows;
+		const rest = { ...windows };
+		delete rest[id];
 		return rest;
 	})
 

@@ -41,7 +41,10 @@ export function useDraw({ map, setCurrentFeature }) {
 
 	const closeControlPanel = async () => {
 		if (canReset) {
-			const answer = await showConfirm('Подтверждение', 'На карте есть несохраненный объект. Если вы продолжите, то он будет потерян. Продолжить?');
+			const answer = await showConfirm(
+				'Подтверждение',
+				'На карте есть несохраненный объект. Если вы продолжите, то он будет потерян. Продолжить?'
+			);
 			if (!answer) {
 				return;
 			}
@@ -141,7 +144,7 @@ export function useDraw({ map, setCurrentFeature }) {
 		return null;
 	};
 
-	const controlButtons = (isDrawing || isModifying) && (
+	const controlButtons = (isDrawing || (isModifying && !drawingState?.fromProperties)) && (
 		<ControlPanel>
 			<CloseButton onClick={closeControlPanel}>
 				<CloseOutlined />
