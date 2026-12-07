@@ -1,8 +1,8 @@
-import { ipcMain } from 'electron';
+import { ipcMain as electronIpcMain } from 'electron';
 import fs from 'fs';
 import path from 'path';
 
-export function registerFsIpc() {
+export function registerFsIpc(ipcMain = electronIpcMain) {
 	ipcMain.handle('fs-readFile', async (event, filePath) => {
 		return new Promise((resolve, reject) => {
 			fs.readFile(filePath, 'utf8', (err, data) => {

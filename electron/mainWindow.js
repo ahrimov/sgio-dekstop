@@ -2,14 +2,13 @@ import { BrowserWindow, Menu, app } from 'electron';
 import { fileURLToPath } from 'url';
 import path from 'path';
 
-const isDev = process.argv.includes('--dev');
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function createMainWindow() {
+export function createMainWindow(profile = 'prod') {
+	const isDebug = profile === 'debug';
 	// Определяем путь к иконке в зависимости от режима
-	const iconPath = isDev
+	const iconPath = !app.isPackaged
 		? path.join(app.getAppPath(), 'build', 'icons', 'icon.png')
 		: path.join(__dirname, '..', 'build', 'icons', 'icon.png');
 
@@ -27,10 +26,10 @@ export function createMainWindow() {
 				}
 			: {}),
 		webPreferences: {
-			nodeIntegration: true,
+			nodeIntegration: false,
 			contextIsolation: true,
 			enableRemoteModule: true,
-			devTools: isDev,
+			devTools: isDebug,
 			webSecurity: false,
 			allowRunningInsecureContent: true,
 			preload: path.join(__dirname, 'preload.js'),
@@ -38,11 +37,14 @@ export function createMainWindow() {
 		icon: iconPath,
 	});
 
-	if (isDev) {
-		mainWindow.loadFile('public/dist/dev/index.html');
+	if (isDebug) {
+		const rendererDirectory = app.isPackaged ? 'debug' : 'dev';
+		mainWindow.loadFile(
+			path.join(app.getAppPath(), 'public', 'dist', rendererDirectory, 'index.html')
+		);
 		mainWindow.webContents.on('did-finish-load', () => mainWindow.webContents.openDevTools());
 	} else {
-		mainWindow.loadFile('public/dist/prod/index.html');
+		mainWindow.loadFile(path.join(app.getAppPath(), 'public', 'dist', 'prod', 'index.html'));
 	}
 
 	mainWindow.webContents.on('context-menu', (_event, params) => {
@@ -54,7 +56,7 @@ export function createMainWindow() {
 					{ label: 'Копировать', role: 'copy' },
 					...(params.isEditable ? [{ label: 'Вставить', role: 'paste' }] : []),
 				]
-			: isDev
+			: isDebug
 				? [
 						{
 							label: 'Inspect Element',

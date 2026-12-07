@@ -1,4 +1,4 @@
-import { ipcMain, net } from 'electron';
+import { ipcMain as electronIpcMain, net } from 'electron';
 import path from 'node:path';
 
 import { getAppDataPath } from './pathHandlers.js';
@@ -6,7 +6,7 @@ import { readTileCacheLimit } from '../tiles/tileCacheWriter.js';
 import { readRasterConfig } from '../tiles/rasterConfig.js';
 import { createOnlineTileLoader } from '../tiles/onlineTileLoader.js';
 
-export async function registerOnlineTileIpc() {
+export async function registerOnlineTileIpc(ipcMain = electronIpcMain) {
 	const projectPath = path.join(getAppDataPath(), 'Project');
 	const configs = readRasterConfig(projectPath);
 	const loadTile = createOnlineTileLoader({

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { LoadingProvider, useLoading } from './components/LoadingScreen/LoadingContext.js';
 import { LoadingScreen } from './components/LoadingScreen/LoadingScreen.jsx';
 import { setProgressCallbacks, setConfigUpdateCallback } from './legacy/XMLParser.js';
@@ -48,11 +48,15 @@ import { ILIReverseDialog } from './components/ILIReverse/ILIReverseDialog.jsx';
 import { ILIReverseProgress } from './components/ILIReverse/ILIReverseProgress.jsx';
 import { VirtMarkerRecalcProgress } from './components/VirtMarker/VirtMarkerRecalcProgress.jsx';
 import { getDbPath } from './legacy/DBManage.js';
+import { ActivationDialog } from './components/Activation/ActivationDialog.jsx';
+
+const IS_PROD_BUILD = import.meta.env.SGIO_BUILD_PROFILE === 'prod';
 
 const AppContent = () => {
 	const { loadingState, startLoading, updateProgress, finishLoading } = useLoading();
 	const { updateConfig } = useConfig();
 	const [showLayersPanel, setShowLayersPanel] = useState(true);
+	const [activationDialogOpen, setActivationDialogOpen] = useState(false);
 	const [activeLayer, setActiveLayer] = useState(null);
 	const tableWrapperRef = useRef(null);
 	const infoFeature = useUnit($infoFeature);
@@ -163,20 +167,18 @@ const AppContent = () => {
 		>
 			<MessageProvider>
 				<div className="app">
-					<div className="app-controls">
-						{!showLayersPanel && (
-							<div className="app-controls">
-								<Button
-									type="primary"
-									icon={<MenuOutlined />}
-									onClick={toggleLayersPanel}
-									className="layers-toggle-btn"
-								>
-									Слои
-								</Button>
-							</div>
-						)}
-					</div>
+					{!showLayersPanel && (
+						<div className="app-controls">
+							<Button
+								type="primary"
+								icon={<MenuOutlined />}
+								onClick={toggleLayersPanel}
+								className="layers-toggle-btn"
+							>
+								Слои
+							</Button>
+						</div>
+					)}
 					{loadingState.total && !loadingState.visible ? (
 						<div className="app-container">
 							<div className="top-row">
@@ -192,7 +194,9 @@ const AppContent = () => {
 								<div
 									className={`map-content ${showLayersPanel ? 'with-panel' : ''}`}
 								>
-									<MapComponent />
+									<MapComponent
+										onOpenActivation={() => setActivationDialogOpen(true)}
+									/>
 								</div>
 							</div>
 							{activeLayer && (
@@ -258,8 +262,71 @@ const AppContent = () => {
 					<ILIReverseProgress />
 
 					<ModalDialog />
+					<ActivationDialog
+						open={activationDialogOpen}
+						onClose={() => setActivationDialogOpen(false)}
+					/>
 				</div>
 			</MessageProvider>
+		</ConfigProvider>
+	);
+};
+
+const AppBootstrap = () => {
+	const [licenseState, setLicenseState] = useState(IS_PROD_BUILD ? 'checking' : 'active');
+	const [licenseError, setLicenseError] = useState('');
+	const started = useRef(false);
+
+	const startApp = useCallback(() => {
+		if (started.current) return;
+		started.current = true;
+		window.legacyApp.initialize();
+		setLicenseState('active');
+	}, []);
+
+	const checkLicense = useCallback(async () => {
+		setLicenseState('checking');
+		setLicenseError('');
+		try {
+			const status = await window.electronAPI.getLicenseStatus();
+			if (status.state === 'active') startApp();
+			else setLicenseState('activation');
+		} catch (error) {
+			setLicenseError(`Не удалось проверить активацию: ${error.message}`);
+			setLicenseState('error');
+		}
+	}, [startApp]);
+
+	useEffect(() => {
+		if (IS_PROD_BUILD) checkLicense();
+		else startApp();
+	}, [checkLicense, startApp]);
+
+	if (licenseState === 'active') return <AppContent />;
+	return (
+		<ConfigProvider locale={ruRU}>
+			<div className="activation-gate">
+				{licenseState === 'checking' && (
+					<div className="activation-gate-message">Проверка активации...</div>
+				)}
+				{licenseState === 'error' && (
+					<div className="activation-gate-message">
+						<p>{licenseError}</p>
+						<button
+							type="button"
+							className="modal-dialog-button modal-dialog-button-confirm"
+							onClick={checkLicense}
+						>
+							Повторить
+						</button>
+					</div>
+				)}
+				<ActivationDialog
+					open={licenseState === 'activation'}
+					required
+					onActivated={startApp}
+				/>
+			</div>
 		</ConfigProvider>
 	);
 };
@@ -268,7 +335,7 @@ export const App = () => {
 	return (
 		<AppConfigProvider>
 			<LoadingProvider>
-				<AppContent />
+				<AppBootstrap />
 			</LoadingProvider>
 		</AppConfigProvider>
 	);

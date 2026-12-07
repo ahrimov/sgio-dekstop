@@ -1,11 +1,11 @@
-import { ipcMain, app } from 'electron';
+import { ipcMain as electronIpcMain, app } from 'electron';
 import { fileURLToPath } from 'url';
 import path from 'path';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function registerPathIpc() {
+export function registerPathIpc(ipcMain = electronIpcMain) {
 	ipcMain.handle('get-app-data-path', () => {
 		return getAppDataPath();
 	});

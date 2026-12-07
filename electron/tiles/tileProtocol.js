@@ -22,14 +22,20 @@ export function registerTileSchemePrivileges() {
 
 export function registerTileProtocol(
 	tileResourcesPath = path.join(getAppDataPath(), 'Project'),
-	fallbackResourcesPath = getResourcesPath()
+	fallbackResourcesPath = getResourcesPath(),
+	isAllowed = () => true
 ) {
-	protocol.handle(
-		TILE_SCHEME,
-		createTileProtocolHandler(
-			tileResourcesPath,
-			fallbackResourcesPath,
-			createTileRules(readRasterConfig(tileResourcesPath))
-		)
+	const loadTile = createTileProtocolHandler(
+		tileResourcesPath,
+		fallbackResourcesPath,
+		createTileRules(readRasterConfig(tileResourcesPath))
 	);
+	protocol.handle(TILE_SCHEME, request => {
+		try {
+			if (isAllowed()) return loadTile(request);
+		} catch {
+			// A failed license check also denies access to map resources.
+		}
+		return new Response('Активация программы обязательна', { status: 403 });
+	});
 }

@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron';
+import { ipcMain as electronIpcMain } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import spatialite from 'spatialite';
@@ -16,7 +16,7 @@ export function getOpenDatabase(dbPath) {
 	return databases.get(dbPath);
 }
 
-export function registerDbIpc() {
+export function registerDbIpc(ipcMain = electronIpcMain) {
 ipcMain.handle('db-open', async (event, dbPath) => {
         return new Promise((resolve, reject) => {
             const dir = path.dirname(dbPath);

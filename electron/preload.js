@@ -19,6 +19,14 @@ contextBridge.exposeInMainWorld('electronAPI', {
 	getResourcePath: () => ipcRenderer.invoke('get-resource-path'),
 	getSourcePath: () => ipcRenderer.invoke('get-source-path'),
 	getAbsolutePath: relativePath => ipcRenderer.invoke('get-absolute-path', relativePath),
+	getLicenseDeviceId: () => ipcRenderer.invoke('licensing-get-device-id'),
+	getLicenseStatus: () => ipcRenderer.invoke('licensing-get-status'),
+	activateLicense: (serialNumber, code) =>
+		ipcRenderer.invoke('licensing-activate', serialNumber, code),
+	resetLicenseActivation: () => ipcRenderer.invoke('licensing-reset'),
+	createActivationRequest: serialNumber =>
+		ipcRenderer.invoke('licensing-create-request', serialNumber),
+	copyLicensingText: value => ipcRenderer.invoke('licensing-copy-text', value),
 
 	openFileDialog: options => ipcRenderer.invoke('dialog-openFile', options),
 

@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron';
+import { ipcMain as electronIpcMain } from 'electron';
 import path from 'path';
 import { runCoordinateCalc, runCoordinateCalcNoLink, projectPointOnRoute } from '../iliCalc/coordinateCalcService.js';
 import { runReverseReport } from '../iliCalc/reverseReportService.js';
@@ -9,7 +9,7 @@ import { getOpenDatabase } from './dbHandlers.js';
  * IPC handlers for ILI coordinate calculation.
  * Registers the 'ili-calc-coordinates' IPC channel.
  */
-export function registerIliCalcIpc() {
+export function registerIliCalcIpc(ipcMain = electronIpcMain) {
 	/**
 	 * IPC: ili-calc-coordinates
 	 * Runs the full coordinate calculation pipeline for an ILI inspection.

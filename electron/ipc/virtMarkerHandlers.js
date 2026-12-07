@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron';
+import { ipcMain as electronIpcMain } from 'electron';
 import path from 'path';
 import { dbCommand, dbAll } from '../sqlQueryEngine/dbExecutor.js';
 import { getAppDataPath } from './pathHandlers.js';
@@ -9,7 +9,7 @@ import { getOpenDatabase } from './dbHandlers.js';
  * All SQL operations use the SGIO_VIRT_MARKER#* queries from UTE_SEM.xml.
  * After each mutation the renderer fires a recalculation without reper linking.
  */
-export function registerVirtMarkerIpc() {
+export function registerVirtMarkerIpc(ipcMain = electronIpcMain) {
 	/**
 	 * IPC: ili-virt-marker-insert
 	 * Inserts a new virtual reper into sgio_ili_data.

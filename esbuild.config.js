@@ -3,6 +3,7 @@ import cssModulesPlugin from 'esbuild-plugin-css-modules';
 import { copy } from 'esbuild-plugin-copy';
 import fs from 'fs';
 import path from 'path';
+import process from 'node:process';
 
 function htmlPlugin(distDir) {
   return {
@@ -57,6 +58,7 @@ function getBuildOptions(distDir, { minify = false, sourcemap = true, mode = 'de
     minify,
     define: {
       'process.env.NODE_ENV': JSON.stringify(mode),
+      'import.meta.env.SGIO_BUILD_PROFILE': JSON.stringify(mode === 'production' ? 'prod' : 'debug'),
     },
     target: ['chrome112', 'esnext'],
     assetNames: 'images/[name][ext]'
@@ -64,6 +66,7 @@ function getBuildOptions(distDir, { minify = false, sourcemap = true, mode = 'de
 }
 
 const DEV_DIST = './public/dist/dev';
+const DEBUG_DIST = './public/dist/debug';
 const PROD_DIST = './public/dist/prod';
 
 (async () => {
@@ -71,6 +74,8 @@ const PROD_DIST = './public/dist/prod';
   if (dev) {
     const ctx = await esbuild.context(getBuildOptions(DEV_DIST, { sourcemap: true, minify: false, mode: 'development' }));
     await ctx.watch();
+  } else if (process.argv.includes('--debug')) {
+    await esbuild.build(getBuildOptions(DEBUG_DIST, { sourcemap: true, minify: false, mode: 'development' }));
   } else {
     await esbuild.build(getBuildOptions(PROD_DIST, { sourcemap: false, minify: true, mode: 'production' }));
   }

@@ -22,7 +22,7 @@ import { openInfoModal } from '../InfoModal/store.js';
 import { Dropdown, Button } from 'antd';
 import { MenuOutlined } from '@ant-design/icons';
 
-const MapComponent = () => {
+const MapComponent = ({ onOpenActivation }) => {
 	const mapContainerRef = useRef(null);
 	const {
 		isMapReady,
@@ -171,6 +171,15 @@ const MapComponent = () => {
 	};
 
 	const menuItems = [
+		...(import.meta.env.SGIO_BUILD_PROFILE === 'debug'
+			? [
+					{
+						key: 'activation',
+						label: 'Активация',
+						onClick: onOpenActivation,
+					},
+				]
+			: []),
 		{
 			key: 'about',
 			label: 'О приложении',

@@ -22,6 +22,21 @@ body {
 	font-family: 'Arial Narrow', Arial, sans-serif;
 }
 
+.activation-gate {
+	min-height: calc(100vh - 30px);
+	background: #003366;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.activation-gate-message {
+	max-width: 480px;
+	padding: 24px;
+	color: #ffffff;
+	text-align: center;
+}
+
 .titlebar {
 	height: 30px;
 	background: #003366;
@@ -55,9 +70,12 @@ body {
 
 .app-controls {
 	position: absolute;
-	top: 20px;
+	top: 50px;
 	left: 20px;
 	z-index: 1000;
+	display: flex;
+	gap: 8px;
+	align-items: center;
 }
 
 .layers-toggle-btn {

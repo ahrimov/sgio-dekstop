@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron';
+import { ipcMain as electronIpcMain } from 'electron';
 import path from 'path';
 import spatialite from 'spatialite';
 import fs from 'fs';
@@ -93,7 +93,7 @@ function getDatabase(dbPath) {
 	});
 }
 
-export function registerIliImportIpc() {
+export function registerIliImportIpc(ipcMain = electronIpcMain) {
 	/**
 	 * IPC: ili-import-xml
 	 * Runs the full ILI XML import pipeline.
