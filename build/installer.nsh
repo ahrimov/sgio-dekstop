@@ -12,40 +12,37 @@ Var SGIO_DesktopShortcutControl
 
 !macro customPageAfterChangeDir
   Page custom SGIO_DesktopShortcutPageCreate SGIO_DesktopShortcutPageLeave
+
+  Function SGIO_DesktopShortcutPageCreate
+    ; This macro is inserted after electron-builder has configured NSIS plugins.
+    nsDialogs::Create 1018
+    Pop $0
+    ${If} $0 == error
+      Abort
+    ${EndIf}
+
+    ${NSD_CreateLabel} 0 0 100% 20u "Дополнительные параметры установки"
+    Pop $0
+    ${NSD_CreateCheckbox} 0 28u 100% 12u "Создать ярлык на рабочем столе"
+    Pop $SGIO_DesktopShortcutControl
+
+    ${If} $SGIO_DesktopShortcutChoice == ""
+      StrCpy $SGIO_DesktopShortcutChoice "1"
+    ${EndIf}
+    ${If} $SGIO_DesktopShortcutChoice == "1"
+      ${NSD_Check} $SGIO_DesktopShortcutControl
+    ${EndIf}
+
+    nsDialogs::Show
+  FunctionEnd
+
+  Function SGIO_DesktopShortcutPageLeave
+    ${NSD_GetState} $SGIO_DesktopShortcutControl $SGIO_DesktopShortcutChoice
+  FunctionEnd
 !macroend
 
-Function SGIO_DesktopShortcutPageCreate
-  ; Automatic updates should preserve the existing shortcut choice.
-  ${If} ${isUpdated}
-    Abort
-  ${EndIf}
-
-  nsDialogs::Create 1018
-  Pop $0
-  ${If} $0 == error
-    Abort
-  ${EndIf}
-
-  ${NSD_CreateLabel} 0 0 100% 20u "Дополнительные параметры установки"
-  Pop $0
-  ${NSD_CreateCheckbox} 0 28u 100% 12u "Создать ярлык на рабочем столе"
-  Pop $SGIO_DesktopShortcutControl
-
-  ${If} $SGIO_DesktopShortcutChoice == ""
-    StrCpy $SGIO_DesktopShortcutChoice "1"
-  ${EndIf}
-  ${If} $SGIO_DesktopShortcutChoice == "1"
-    ${NSD_Check} $SGIO_DesktopShortcutControl
-  ${EndIf}
-
-  nsDialogs::Show
-FunctionEnd
-
-Function SGIO_DesktopShortcutPageLeave
-  ${NSD_GetState} $SGIO_DesktopShortcutControl $SGIO_DesktopShortcutChoice
-FunctionEnd
-
 !macro customInstall
+  ; Silent updates skip the page and leave this value empty, preserving the shortcut.
   ${If} $SGIO_DesktopShortcutChoice == "0"
     Delete "$newDesktopLink"
   ${ElseIf} $SGIO_DesktopShortcutChoice == "1"
