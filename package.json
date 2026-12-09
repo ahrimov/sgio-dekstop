@@ -90,6 +90,8 @@
 		},
 		"files": [
 			"**/*",
+			"!request.json",
+			"!sgio-activation-request*.json",
 			"!scripts/licensing/**",
 			"!dist/license-issuer/**",
 			"!src/assets/resources/Project/db/default.db",
