@@ -1,5 +1,13 @@
 # SGIO-DESKTOP
 
+## Инструкции
+
+- [Первая сборка на Windows без ключей](docs/windows-build.md)
+- [Сборка на Windows с существующими ключами](docs/windows-build-existing-key.md)
+- [Все команды утилиты выдачи лицензий](docs/license-issuer-commands.md)
+- [Активация: от выпуска номера до ввода кода](docs/offline-activation.md)
+- [Сборка и устройство утилиты](scripts/licensing/README.md)
+
 ## Разработка (DEV-режим)
 
 Запуск приложения в режиме разработки выполняется в два этапа:
