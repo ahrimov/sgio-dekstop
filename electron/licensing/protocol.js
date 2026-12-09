@@ -45,7 +45,7 @@ function requireIssuedAt(value) {
 	return value;
 }
 
-/** Public request data that can be copied to an email or saved as JSON. */
+/** Public request data saved as JSON and sent to the issuer. */
 export function createActivationRequest(serialNumber, deviceId) {
 	return {
 		version: LICENSE_VERSION,

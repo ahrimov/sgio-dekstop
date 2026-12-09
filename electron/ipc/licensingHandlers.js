@@ -1,4 +1,5 @@
-import { app, clipboard, ipcMain } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain } from 'electron';
+import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createActivationStore } from '../licensing/activationStore.js';
 import { getDeviceId } from '../licensing/deviceId.js';
@@ -28,11 +29,16 @@ export function registerLicensingIpc({ profile, publicKeys }) {
 		const request = createActivationRequest(serialNumber, currentDeviceId());
 		return JSON.stringify(request, null, 2);
 	});
-	ipcMain.handle('licensing-copy-text', (_event, value) => {
-		if (typeof value !== 'string' || value.length === 0 || value.length > 4096) {
-			throw new Error('Invalid text to copy');
-		}
-		clipboard.writeText(value);
+	ipcMain.handle('licensing-save-request', async (event, serialNumber) => {
+		const request = createActivationRequest(serialNumber, currentDeviceId());
+		const window = BrowserWindow.fromWebContents(event.sender);
+		const { canceled, filePath } = await dialog.showSaveDialog(window, {
+			defaultPath: path.join(app.getPath('downloads'), 'sgio-activation-request.json'),
+			filters: [{ name: 'JSON', extensions: ['json'] }],
+		});
+		if (canceled || !filePath) return null;
+		await writeFile(filePath, `${JSON.stringify(request, null, 2)}\n`, 'utf8');
+		return filePath;
 	});
 	return { getStatus: () => activation.getStatus() };
 }

@@ -26,7 +26,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
 	resetLicenseActivation: () => ipcRenderer.invoke('licensing-reset'),
 	createActivationRequest: serialNumber =>
 		ipcRenderer.invoke('licensing-create-request', serialNumber),
-	copyLicensingText: value => ipcRenderer.invoke('licensing-copy-text', value),
+	saveActivationRequest: serialNumber =>
+		ipcRenderer.invoke('licensing-save-request', serialNumber),
 
 	openFileDialog: options => ipcRenderer.invoke('dialog-openFile', options),
 

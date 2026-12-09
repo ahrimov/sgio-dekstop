@@ -15,7 +15,8 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 	const [activationCode, setActivationCode] = useState('');
 	const [status, setStatus] = useState({ state: 'loading' });
 	const [error, setError] = useState('');
-	const [copied, setCopied] = useState(false);
+	const [savedRequestPath, setSavedRequestPath] = useState('');
+	const [savingRequest, setSavingRequest] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [activating, setActivating] = useState(false);
 	const [resetting, setResetting] = useState(false);
@@ -30,7 +31,7 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 		setActivationCode('');
 		setStatus({ state: 'loading' });
 		setError('');
-		setCopied(false);
+		setSavedRequestPath('');
 		setResetDone(false);
 		window.electronAPI
 			.getLicenseStatus()
@@ -50,7 +51,7 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 	}, [open]);
 
 	function handleClose() {
-		if (!required && !busy && !activating && !resetting) onClose();
+		if (!required && !busy && !savingRequest && !activating && !resetting) onClose();
 	}
 
 	async function resetActivation() {
@@ -69,7 +70,7 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 			setStatus(result);
 			setActivationCode('');
 			setRequestJson('');
-			setCopied(false);
+			setSavedRequestPath('');
 			setResetDone(true);
 		} catch (cause) {
 			setError(`Не удалось сбросить активацию: ${cause.message}`);
@@ -82,7 +83,7 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 		const serial = serialNumber.trim();
 		if (!serial || busy || resetting) return;
 		setError('');
-		setCopied(false);
+		setSavedRequestPath('');
 		setBusy(true);
 		try {
 			setRequestJson(await window.electronAPI.createActivationRequest(serial));
@@ -95,21 +96,23 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 	}
 
 	function handleBack() {
-		if (activating || resetting) return;
+		if (savingRequest || activating || resetting) return;
 		setError('');
-		setCopied(false);
+		setSavedRequestPath('');
 		setStep('serial');
 	}
 
-	async function copyRequest() {
-		if (!requestJson) return;
+	async function saveRequest() {
+		if (!requestJson || savingRequest) return;
+		setSavingRequest(true);
 		try {
-			await window.electronAPI.copyLicensingText(requestJson);
-			setCopied(true);
+			const filePath = await window.electronAPI.saveActivationRequest(serialNumber.trim());
+			if (filePath) setSavedRequestPath(filePath);
 			setError('');
 		} catch (cause) {
-			setCopied(false);
-			setError(`Не удалось скопировать запрос: ${cause.message}`);
+			setError(`Не удалось сохранить запрос: ${cause.message}`);
+		} finally {
+			setSavingRequest(false);
 		}
 	}
 
@@ -187,6 +190,7 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 						onChange={event => {
 							setSerialNumber(event.target.value);
 							setRequestJson('');
+							setSavedRequestPath('');
 							setActivationCode('');
 							setError('');
 							setResetDone(false);
@@ -236,7 +240,7 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 				closable={false}
 				width={600}
 				destroyOnClose
-				maskClosable={!required && !activating}
+				maskClosable={!required && !savingRequest && !activating}
 				keyboard={!required}
 				footer={
 					<div className="modal-dialog-footer">
@@ -249,7 +253,9 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 									: activate
 							}
 							disabled={
-								activating || (status.state !== 'active' && !activationCode.trim())
+								savingRequest ||
+								activating ||
+								(status.state !== 'active' && !activationCode.trim())
 							}
 						>
 							{activating
@@ -262,7 +268,7 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 							type="button"
 							className="modal-dialog-button modal-dialog-button-cancel"
 							onClick={handleBack}
-							disabled={activating}
+							disabled={savingRequest || activating}
 						>
 							Назад
 						</button>
@@ -276,7 +282,7 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 							type="button"
 							onClick={handleClose}
 							title="Закрыть"
-							disabled={activating}
+							disabled={savingRequest || activating}
 						>
 							<CloseOutlined />
 						</ControlButton>
@@ -298,19 +304,22 @@ export function ActivationDialog({ open, onClose, required = false, onActivated 
 						/>
 					)}
 					<BodyText>
-						Скопируйте запрос и отправьте его автору программы. Полученный в ответ код
-						вставьте в поле ниже.
+						Сохраните файл запроса в формате JSON и отправьте его автору программы.
+						Полученный в ответ код вставьте в поле ниже.
 					</BodyText>
 					<SerialSummary>Серийный номер: {serialNumber.trim()}</SerialSummary>
 					<div>
 						<button
 							type="button"
 							className="modal-dialog-button modal-dialog-button-confirm"
-							onClick={copyRequest}
+							onClick={saveRequest}
+							disabled={savingRequest}
 						>
-							Скопировать запрос
+							{savingRequest ? 'Сохранение...' : 'Скачать запрос JSON'}
 						</button>
-						{copied && <CopyNotice>Запрос скопирован в буфер обмена</CopyNotice>}
+						{savedRequestPath && (
+							<SaveNotice>Файл сохранён: {savedRequestPath}</SaveNotice>
+						)}
 					</div>
 					<Separator />
 					<FieldLabel htmlFor="sgio-activation-code">Код активации</FieldLabel>
@@ -476,10 +485,12 @@ const SerialSummary = styled.div`
 	word-break: break-all;
 `;
 
-const CopyNotice = styled.span`
-	margin-left: 12px;
+const SaveNotice = styled.span`
+	display: block;
+	margin-top: 8px;
 	font-size: 13px;
 	color: #1e7a30;
+	overflow-wrap: anywhere;
 `;
 
 const Separator = styled.hr`

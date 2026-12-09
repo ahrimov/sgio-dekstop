@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import console from 'node:console';
 import { generateKeyPairSync, sign } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
-import { app, BrowserWindow, ipcMain, net, protocol } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, net, protocol } from 'electron';
 import { registerFsIpc } from '../../electron/ipc/fsHandlers.js';
 import { createGuardedIpcMain } from '../../electron/ipc/guardedIpcMain.js';
 import { registerLicensingIpc } from '../../electron/ipc/licensingHandlers.js';
@@ -160,6 +160,37 @@ app.whenReady().then(async () => {
 			})`),
 			true
 		);
+		const requestFile = path.join(directory, 'sgio-activation-request.json');
+		dialog.showSaveDialog = async (_window, options) => {
+			assert.equal(path.basename(options.defaultPath), 'sgio-activation-request.json');
+			return { canceled: false, filePath: requestFile };
+		};
+		assert.equal(
+			await invoke(`(() => {
+				const button = [...document.querySelectorAll('button')].find(item => item.textContent.trim() === 'Скачать запрос JSON');
+				button?.click();
+				return Boolean(button);
+			})()`),
+			true
+		);
+		assert.equal(
+			await invoke(`new Promise(resolve => {
+				const started = Date.now();
+				const timer = setInterval(() => {
+					if (document.body.textContent.includes('Файл сохранён:') || Date.now() - started > 5000) {
+						clearInterval(timer);
+						resolve(document.body.textContent.includes('Файл сохранён:'));
+					}
+				}, 20);
+			})`),
+			true
+		);
+		assert.deepEqual(JSON.parse(readFileSync(requestFile, 'utf8')), {
+			version: 1,
+			product: 'sgio-desktop',
+			serialNumber,
+			deviceId,
+		});
 		await invoke(`(() => {
 			const input = document.getElementById('sgio-activation-code');
 			Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, ${JSON.stringify(code)});
