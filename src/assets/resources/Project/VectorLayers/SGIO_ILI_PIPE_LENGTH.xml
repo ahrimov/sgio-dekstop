@@ -11,6 +11,7 @@
       <encoding>UTF-8</encoding>
       <crs>3857</crs>
       <geometry>MULTILINESTRING</geometry>
+     <LabelColumn>weld_number</LabelColumn>
       <attributes>
 
 		  <attribute type="STRING">
@@ -36,25 +37,34 @@
           <label>Описание</label>
           <required>0</required>
           <editable>0</editable>
-        </attribute>   		
-
+        </attribute>
       </attributes>
-      <attrPrimary>test</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
-      <geometryStyle>
-        <colorFill>#FFCC9900</colorFill>
-        <widthLine>2</widthLine>
-        <Rule>
-          <LineSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Stroke>
-              <CssParameter name="stroke">#CC9900</CssParameter>
-              <CssParameter name="stroke-width">2.00</CssParameter>
-              <CssParameter name="stroke-opacity">1.0</CssParameter>
-            </Stroke>
-          </LineSymbolizer>
-        </Rule>
-      </geometryStyle>
+      <styles>
+        <Style>
+      <zoomMin>NaN</zoomMin>
+      <zoomMax>NaN</zoomMax>
+      <LineStyle>
+        <color>FF8B785A</color>
+        <width>3</width>
+      </LineStyle>
+      <LineStyle>
+        <color>FF000000</color>
+        <width>5</width>
+      </LineStyle>
+      <LabelStyle>
+        <zoomMin>NaN</zoomMin>
+        <zoomMax>NaN</zoomMax>
+        <color>FF000000</color>
+        <fontSize>10</fontSize>
+        <bold>0</bold>
+        <italic>0</italic>
+        <underline>0</underline>
+        <auto>1</auto>
+        <duplicate>0</duplicate>
+        <overlap>0</overlap>
+      </LabelStyle>
+        </Style>
+      </styles>
     </layerDb>
   </layers>
 </template>

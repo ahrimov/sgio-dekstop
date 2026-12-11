@@ -28,31 +28,23 @@
           <required>0</required>
           <editable>0</editable>
         </attribute>
-
       </attributes>
-      <attrPrimary>test</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
-      <geometryStyle>
-        <colorFill>#FF000000</colorFill>
-        <colorBorder>#7FFFFFFF</colorBorder>
-        <widthBorder>1</widthBorder>
-        <Rule>
-          <PolygonSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Fill>
-              <CssParameter name="fill">#FF000000</CssParameter>
-              <CssParameter name="fill-opacity">1.0</CssParameter>
-            </Fill>
-            <Stroke>
-              <CssParameter name="stroke">#FFFFFF</CssParameter>
-              <CssParameter name="stroke-width">2.00</CssParameter>
-              <CssParameter name="stroke-opacity">1.0</CssParameter>
-            </Stroke>
-          </PolygonSymbolizer>
-        </Rule>
-      </geometryStyle>
+  <styles>
+    <Style>
+      <zoomMin>0</zoomMin>
+      <zoomMax>51800</zoomMax>
+      <LineStyle>
+        <color>FF000000</color>
+        <width>1</width>
+      </LineStyle>
+      <PolyStyle>
+        <color>7FFFFFFF</color>
+        <fill>0</fill>
+        <outline>1</outline>
+        <fillPattern>solid</fillPattern>
+      </PolyStyle>
+    </Style>
+  </styles>
     </layerDb>
-  <zoomMax>16000</zoomMax>
-  <zoomMin>0</zoomMin>
   </layers>
 </template>

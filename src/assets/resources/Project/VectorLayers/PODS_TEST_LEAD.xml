@@ -7,6 +7,7 @@
       <encoding>UTF-8</encoding>
       <crs>3857</crs>
       <geometry>MULTIPOINT</geometry>
+	  <LabelColumn>description</LabelColumn>
       <attributes>
         <attribute type="DOUBLE">
           <id>id</id>
@@ -14,54 +15,38 @@
           <required>0</required>
           <editable>0</editable>
         </attribute>
-
 		 <attribute type="STRING">
           <id>name</id>
           <label>Наименование</label>
           <required>0</required>
           <editable>0</editable>
         </attribute>
-
       </attributes>
-      <attrPrimary>test</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
       <styles>
         <Style>
+      <zoomMin>0</zoomMin>
+      <zoomMax>6000</zoomMax>
           <IconStyle>
             <href>assets/TEST_LEAD.png</href>
             <size>35</size>
           </IconStyle>
+      <LabelStyle>
+        <zoomMin></zoomMin>
+        <zoomMax></zoomMax>
+        <color>FF000000</color>
+        <fontSize>10</fontSize>
+        <bold>1</bold>
+        <italic>1</italic>
+        <underline>0</underline>
+        <duplicate>0</duplicate>
+        <overlap>0</overlap>
+        <auto>1</auto>
+        <parallel>0</parallel>
+        <align>right|top</align>
+        <rotation>0</rotation>
+      </LabelStyle>
         </Style>
       </styles>
-      <geometryStyle>
-        <colorFill>#FF0070C0</colorFill>
-        <colorBorder>#FF8DB4E3</colorBorder>
-        <sizePoint>3</sizePoint>
-        <Rule>
-          <PointSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Graphic>
-              <Mark>
-                <Fill>
-                  <CssParameter name="fill">#0070C0</CssParameter>
-                  <CssParameter name="fill-opacity">1.0</CssParameter>
-                </Fill>
-                <Stroke>
-                  <CssParameter name="stroke">#8DB4E3</CssParameter>
-                  <CssParameter name="stroke-width">1.00</CssParameter>
-                  <CssParameter name="stroke-opacity">1.0</CssParameter>
-                </Stroke>
-                <WellKnownName>square</WellKnownName>
-              </Mark>
-              <Size>3.00</Size>
-              <Opacity>1.00</Opacity>
-              <Rotation>0.00</Rotation>
-            </Graphic>
-          </PointSymbolizer>
-        </Rule>
-      </geometryStyle>
     </layerDb>
-  <zoomMax>18000</zoomMax>
-  <zoomMin>0</zoomMin>
   </layers>
 </template>

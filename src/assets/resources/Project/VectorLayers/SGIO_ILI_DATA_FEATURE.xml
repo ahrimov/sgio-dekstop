@@ -12,6 +12,7 @@
       <encoding>UTF-8</encoding>
       <crs>3857</crs>
       <geometry>MULTIPOINT</geometry>
+      <LabelColumn>feature_description</LabelColumn>
       <attributes>
 		 <attribute type="DOUBLE">
           <id>ili_data_id</id>
@@ -56,37 +57,35 @@
           <label>Описание</label>
           <required>0</required>
           <editable>0</editable>
-        </attribute>		
+        </attribute>
       </attributes>
-      <attrPrimary>test</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
-      <geometryStyle>
-        <colorFill>#FFBB00</colorFill>
-        <colorBorder>#FF000000</colorBorder>
-        <sizePoint>6</sizePoint>
-        <Rule>
-          <PointSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Graphic>
-              <Mark>
-                <Fill>
-                  <CssParameter name="fill">#FFBB00</CssParameter>
-                  <CssParameter name="fill-opacity">1.0</CssParameter>
-                </Fill>
-                <Stroke>
-                  <CssParameter name="stroke">#000000</CssParameter>
-                  <CssParameter name="stroke-width">1.00</CssParameter>
-                  <CssParameter name="stroke-opacity">1.0</CssParameter>
-                </Stroke>
-                <WellKnownName>triangle</WellKnownName>
-              </Mark>
-              <Size>6.00</Size>
-              <Opacity>1.00</Opacity>
-              <Rotation>45.00</Rotation>
-            </Graphic>
-          </PointSymbolizer>
-        </Rule>
-      </geometryStyle>
-    </layerDb>
+      <styles>
+        <Style>
+      <zoomMin>NaN</zoomMin>
+      <zoomMax>NaN</zoomMax>
+      <IconStyle>
+        <Icon>
+          <href>assets/ILI_DATA_FEATURE.png</href>
+          <form>bitmap</form>
+          <size>32</size>
+        </Icon>
+        <outline>0</outline>
+      </IconStyle>
+	  <LabelStyle>
+        <zoomMin>NaN</zoomMin>
+        <zoomMax>NaN</zoomMax>
+        <color>FF000000</color>
+        <fontSize>14</fontSize>
+		<align>middle</align>
+        <bold>1</bold>
+        <italic>0</italic>
+        <underline>0</underline>
+        <auto>1</auto>
+        <duplicate>0</duplicate>
+        <overlap>1</overlap>
+      </LabelStyle>
+        </Style>
+      </styles>
+  </layerDb>
   </layers>
 </template>

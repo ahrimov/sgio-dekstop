@@ -4,10 +4,11 @@
     <layerDb enabled="true">
       <id>PODS_DISTRIBUTION_PLANT</id>
       <label>ГРС</label>
-	        <style_clause>TYPE_CL</style_clause>
+      <style_clause>TYPE_CL</style_clause>
       <encoding>UTF-8</encoding>
       <crs>3857</crs>
       <geometry>MULTIPOINT</geometry>
+	  <LabelColumn>name</LabelColumn>
       <attributes>
         <attribute type="DOUBLE">
           <id>id</id>
@@ -23,51 +24,34 @@
           <default>UNKNOWN#Неизвестно                                                                                                                                                            </default>
           <options>UNKNOWN#Неизвестно                                                                                                                                                            |DP_TYPE_01#Газорегуляторный пункт шкафной|DP_TYPE_02#Газорегуляторная установка|DP_TYPE_03#Пункт газорегуляторный блочный|DP_TYPE_04#Стационарный газорегуляторный пункт|DP_TYPE_05#Газораспределительная станция</options>
         </attribute>
-
 		<attribute type="STRING">
           <id>name</id>
           <label>Наименование</label>
           <required>0</required>
           <editable>0</editable>
-        </attribute>		
-
+        </attribute>
       </attributes>
-      <attrPrimary>test</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
       <styles>
         <Style>
           <IconStyle>
             <href>assets/DISTR_PLANT.png</href>
             <size>30</size>
           </IconStyle>
+      <LabelStyle>
+        <color>FF0000FF</color>
+        <fontSize>10</fontSize>
+        <bold>1</bold>
+        <italic>0</italic>
+        <underline>0</underline>
+        <duplicate>0</duplicate>
+        <overlap>0</overlap>
+        <auto>1</auto>
+        <parallel>0</parallel>
+        <align>center|middle</align>
+        <rotation>0</rotation>
+      </LabelStyle>
         </Style>
-      </styles>	  
-      <geometryStyle>
-        <colorFill>#FF0070C0</colorFill>
-        <sizePoint>7</sizePoint>
-        <Rule>
-          <PointSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Graphic>
-              <Mark>
-                <Fill>
-                  <CssParameter name="fill">#0070C0</CssParameter>
-                  <CssParameter name="fill-opacity">1.0</CssParameter>
-                </Fill>
-                <Stroke>
-                  <CssParameter name="stroke">#0070C0</CssParameter>
-                  <CssParameter name="stroke-width">1.00</CssParameter>
-                  <CssParameter name="stroke-opacity">1.0</CssParameter>
-                </Stroke>
-                <WellKnownName>circle</WellKnownName>
-              </Mark>
-              <Size>7.00</Size>
-              <Opacity>1.00</Opacity>
-              <Rotation>0.00</Rotation>
-            </Graphic>
-          </PointSymbolizer>
-        </Rule>
-      </geometryStyle>
+      </styles>
     </layerDb>
   </layers>
 </template>

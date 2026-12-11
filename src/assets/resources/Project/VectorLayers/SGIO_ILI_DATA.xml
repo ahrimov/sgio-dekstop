@@ -12,8 +12,8 @@
       <encoding>UTF-8</encoding>
       <crs>3857</crs>
       <geometry>MULTIPOINT</geometry>
+      <LabelColumn>weld_number</LabelColumn>
       <attributes>
-
 		 <attribute type="DOUBLE">
           <id>ili_data_id</id>
           <label>Идентификатор</label>
@@ -84,35 +84,33 @@
           <editable>0</editable>
         </attribute>
       </attributes>
-      <attrPrimary>test</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
-      <geometryStyle>
-        <colorFill>#FF1493</colorFill>
-        <colorBorder>#FF000000</colorBorder>
-        <sizePoint>5</sizePoint>
-        <Rule>
-          <PointSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Graphic>
-              <Mark>
-                <Fill>
-                  <CssParameter name="fill">#FF1493</CssParameter>
-                  <CssParameter name="fill-opacity">1.0</CssParameter>
-                </Fill>
-                <Stroke>
-                  <CssParameter name="stroke">#000000</CssParameter>
-                  <CssParameter name="stroke-width">1.00</CssParameter>
-                  <CssParameter name="stroke-opacity">1.0</CssParameter>
-                </Stroke>
-                <WellKnownName>circle</WellKnownName>
-              </Mark>
-              <Size>5.00</Size>
-              <Opacity>1.00</Opacity>
-              <Rotation>0.00</Rotation>
-            </Graphic>
-          </PointSymbolizer>
-        </Rule>
-      </geometryStyle>
-    </layerDb>
+      <styles>
+        <Style>
+      <zoomMin>NaN</zoomMin>
+      <zoomMax>NaN</zoomMax>
+      <IconStyle>
+        <Icon>
+          <form>circle</form>
+          <size>4</size>
+        </Icon>
+        <color>FFFF1493</color>
+        <outline>1</outline>
+      </IconStyle>
+      <LabelStyle>
+        <zoomMin>NaN</zoomMin>
+        <zoomMax>NaN</zoomMax>
+        <color>FF000000</color>
+        <fontSize>14</fontSize>
+		<align>middle</align>
+        <bold>1</bold>
+        <italic>0</italic>
+        <underline>0</underline>
+        <auto>1</auto>
+        <duplicate>0</duplicate>
+        <overlap>1</overlap>
+      </LabelStyle>
+        </Style>
+      </styles>
+  </layerDb>
   </layers>
 </template>

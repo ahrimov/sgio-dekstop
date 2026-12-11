@@ -7,6 +7,9 @@
       <encoding>UTF-8</encoding>
       <crs>3857</crs>
       <geometry>MULTIPOINT</geometry>
+	  <LabelColumn>station_name</LabelColumn>
+      <zoomMin></zoomMin>
+      <zoomMax></zoomMax>
       <attributes>
         <attribute type="DOUBLE">
           <id>id</id>
@@ -21,43 +24,31 @@
           <editable>0</editable>
         </attribute>
       </attributes>
-      <attrPrimary>test</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
       <styles>
         <Style>
+      <zoomMin>NaN</zoomMin>
+      <zoomMax>NaN</zoomMax>
           <IconStyle>
             <href>assets/COMPRESSOR_STATION.png</href>
             <size>30</size>
           </IconStyle>
+            <LabelStyle>
+              <color>B2990033</color>
+              <fontSize>10</fontSize>
+              <bold>1</bold>
+              <italic>0</italic>
+              <underline>0</underline>
+              <duplicate>0</duplicate>
+              <overlap>1</overlap>
+              <auto>1</auto>
+              <parallel>0</parallel>
+              <align>right|middle</align>
+              <rotation>0</rotation>
+              <zoomMax></zoomMax>
+              <zoomMin></zoomMin>
+            </LabelStyle>
         </Style>
-      </styles>	
-      <geometryStyle>
-        <colorFill>#FFFF0000</colorFill>
-        <colorBorder>#FFFF0000</colorBorder>
-        <sizePoint>7</sizePoint>
-        <Rule>
-          <PointSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Graphic>
-              <Mark>
-                <Fill>
-                  <CssParameter name="fill">#FF0000</CssParameter>
-                  <CssParameter name="fill-opacity">1.0</CssParameter>
-                </Fill>
-                <Stroke>
-                  <CssParameter name="stroke">#FF0000</CssParameter>
-                  <CssParameter name="stroke-width">1.00</CssParameter>
-                  <CssParameter name="stroke-opacity">1.0</CssParameter>
-                </Stroke>
-                <WellKnownName>circle</WellKnownName>
-              </Mark>
-              <Size>7.00</Size>
-              <Opacity>1.00</Opacity>
-              <Rotation>0.00</Rotation>
-            </Graphic>
-          </PointSymbolizer>
-        </Rule>
-      </geometryStyle>
+      </styles>
     </layerDb>
   </layers>
 </template>

@@ -7,6 +7,7 @@
       <encoding>UTF-8</encoding>
       <crs>3857</crs>
       <geometry>MULTIPOINT</geometry>
+	  <LabelColumn>name</LabelColumn>
       <attributes>
         <attribute type="DOUBLE">
           <id>id</id>
@@ -20,7 +21,6 @@
           <required>0</required>
           <editable>0</editable>
         </attribute>
-
 		 <attribute type="ENUM">
           <id>type_cl</id>
           <label>Тип объекта</label>
@@ -35,47 +35,32 @@
           <required>0</required>
           <editable>0</editable>
         </attribute>
-
       </attributes>
-      <attrPrimary>test</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
       <styles>
         <Style>
+			<zoomMin>0</zoomMin>
+			<zoomMax>15000</zoomMax>
           <IconStyle>
             <href>assets/VALVE.png</href>
             <size>25</size>
           </IconStyle>
+            <LabelStyle>
+              <zoomMin></zoomMin>
+              <zoomMax></zoomMax>
+              <color>FF000000</color>
+              <fontSize>10</fontSize>
+              <bold>1</bold>
+              <italic>1</italic>
+              <underline>0</underline>
+              <duplicate>0</duplicate>
+              <overlap>0</overlap>
+              <auto>1</auto>
+               <parallel>0</parallel>
+              <align>right|top</align>
+              <rotation>0</rotation>
+            </LabelStyle>
         </Style>
       </styles>
-      <geometryStyle>
-        <colorFill>#FFFF0000</colorFill>
-        <colorBorder>#FF000000</colorBorder>
-        <sizePoint>3</sizePoint>
-        <Rule>
-          <PointSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Graphic>
-              <Mark>
-                <Fill>
-                  <CssParameter name="fill">#FF0000</CssParameter>
-                  <CssParameter name="fill-opacity">1.0</CssParameter>
-                </Fill>
-                <Stroke>
-                  <CssParameter name="stroke">#000000</CssParameter>
-                  <CssParameter name="stroke-width">1.00</CssParameter>
-                  <CssParameter name="stroke-opacity">1.0</CssParameter>
-                </Stroke>
-                <WellKnownName>square</WellKnownName>
-              </Mark>
-              <Size>3.00</Size>
-              <Opacity>1.00</Opacity>
-              <Rotation>0.00</Rotation>
-            </Graphic>
-          </PointSymbolizer>
-        </Rule>
-      </geometryStyle>
     </layerDb>
-  <zoomMax>36000</zoomMax>
-  <zoomMin>0</zoomMin>
   </layers>
 </template>

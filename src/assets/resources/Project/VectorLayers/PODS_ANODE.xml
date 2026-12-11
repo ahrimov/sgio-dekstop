@@ -28,47 +28,17 @@
           <required>0</required>
           <editable>0</editable>
         </attribute>
-
       </attributes>
-      <attrPrimary>test</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
       <styles>
         <Style>
+		  <zoomMax>18000</zoomMax>
+		  <zoomMin>0</zoomMin>
           <IconStyle>
             <href>assets/ANODE.png</href>
             <size>35</size>
           </IconStyle>
         </Style>
       </styles>
-      <geometryStyle>
-        <colorFill>#FF0070C0</colorFill>
-        <colorBorder>#FF8DB4E3</colorBorder>
-        <sizePoint>3</sizePoint>
-        <Rule>
-          <PointSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Graphic>
-              <Mark>
-                <Fill>
-                  <CssParameter name="fill">#0070C0</CssParameter>
-                  <CssParameter name="fill-opacity">1.0</CssParameter>
-                </Fill>
-                <Stroke>
-                  <CssParameter name="stroke">#8DB4E3</CssParameter>
-                  <CssParameter name="stroke-width">1.00</CssParameter>
-                  <CssParameter name="stroke-opacity">1.0</CssParameter>
-                </Stroke>
-                <WellKnownName>square</WellKnownName>
-              </Mark>
-              <Size>3.00</Size>
-              <Opacity>1.00</Opacity>
-              <Rotation>0.00</Rotation>
-            </Graphic>
-          </PointSymbolizer>
-        </Rule>
-      </geometryStyle>
     </layerDb>
-  <zoomMax>18000</zoomMax>
-  <zoomMin>0</zoomMin>
   </layers>
 </template>

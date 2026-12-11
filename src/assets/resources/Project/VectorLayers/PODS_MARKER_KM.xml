@@ -21,45 +21,16 @@
           <editable>0</editable>
         </attribute>
       </attributes>
-      <attrPrimary>test</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
       <styles>
         <Style>
+      <zoomMin>0</zoomMin>
+      <zoomMax>1500</zoomMax>
           <IconStyle>
             <href>assets/MARKER_MARKER_TYPE_05.png</href>
             <size>35</size>
           </IconStyle>
         </Style>
       </styles>
-      <geometryStyle>
-        <colorFill>#FFFFFFFF</colorFill>
-        <colorBorder>#FF000000</colorBorder>
-        <sizePoint>3</sizePoint>
-        <Rule>
-          <PointSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Graphic>
-              <Mark>
-                <Fill>
-                  <CssParameter name="fill">#FFFFFF</CssParameter>
-                  <CssParameter name="fill-opacity">1.0</CssParameter>
-                </Fill>
-                <Stroke>
-                  <CssParameter name="stroke">#000000</CssParameter>
-                  <CssParameter name="stroke-width">1.00</CssParameter>
-                  <CssParameter name="stroke-opacity">1.0</CssParameter>
-                </Stroke>
-                <WellKnownName>triangle</WellKnownName>
-              </Mark>
-              <Size>3.00</Size>
-              <Opacity>1.00</Opacity>
-              <Rotation>0.00</Rotation>
-            </Graphic>
-          </PointSymbolizer>
-        </Rule>
-      </geometryStyle>
     </layerDb>
-  <zoomMax>18000</zoomMax>
-  <zoomMin>0</zoomMin>
   </layers>
 </template>

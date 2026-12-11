@@ -8,8 +8,6 @@
       <crs>3857</crs>
       <geometry>MULTILINESTRING</geometry>
   </layerDb>
-  <zoomMax></zoomMax>
-  <zoomMin></zoomMin>
   <StyleTypeColumn>type_cl</StyleTypeColumn>
   <LabelColumn>description</LabelColumn>
       <attributes>
@@ -44,34 +42,23 @@
           <label>Кон. км.</label>
           <required>0</required>
           <editable>0</editable>
-        </attribute>	
-
+        </attribute>
       </attributes>
-	  
   <styles>
-
-
     <Style>
       <value>default</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff000000</color>
         <width>1</width>
       </LineStyle>
       <LabelStyle>
         <color>ff000000</color>
-
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>2000</zoomMax>
-        <zoomMin>100</zoomMin>
       </LabelStyle>
     </Style>
     <Style>
       <value>ROUTE_TYPE_01</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff000000</color>
         <width>1</width>
@@ -81,31 +68,25 @@
         <fontSize>13</fontSize>
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>2000</zoomMax>
-        <zoomMin>100</zoomMin>
       </LabelStyle>
     </Style>
     <Style>
       <value>ROUTE_TYPE_04</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff660099</color>
         <width>2</width>
       </LineStyle>
       <LabelStyle>
+
         <color>ff660099</color>
         <fontSize>13</fontSize>
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>2000</zoomMax>
-        <zoomMin>100</zoomMin>
+
       </LabelStyle>
     </Style>
     <Style>
       <value>ROUTE_TYPE_06</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff342dff</color>
         <width>2</width>
@@ -115,14 +96,10 @@
         <fontSize>10</fontSize>
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>200000</zoomMax>
-        <zoomMin>100</zoomMin>
       </LabelStyle>
     </Style>
     <Style>
       <value>ROUTE_TYPE_07</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff008000</color>
         <width>2</width>
@@ -132,14 +109,10 @@
         <fontSize>13</fontSize>
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>200000</zoomMax>
-        <zoomMin>100</zoomMin>
       </LabelStyle>
     </Style>
     <Style>
       <value>ROUTE_TYPE_08</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff660099</color>
         <width>2</width>
@@ -149,14 +122,10 @@
         <fontSize>13</fontSize>
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>200000</zoomMax>
-        <zoomMin>100</zoomMin>
       </LabelStyle>
     </Style>
     <Style>
       <value>ROUTE_TYPE_09</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff660099</color>
         <width>2</width>
@@ -166,41 +135,25 @@
         <fontSize>13</fontSize>
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>200000</zoomMax>
-        <zoomMin>100</zoomMin>
       </LabelStyle>
     </Style>
+    <Style>
+      <value>ROUTE_TYPE_10</value>
 
-    <Style>
-      <value>ROUTE_TYPE_10</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
-      <LineStyle>
-        <color>ffff0099</color>
-        <width>4</width>
-      </LineStyle>
-    </Style>
-    <Style>
-      <value>ROUTE_TYPE_10</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff660099</color>
         <width>2</width>
       </LineStyle>
       <LabelStyle>
+
         <color>ff660099</color>
         <fontSize>13</fontSize>
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>200000</zoomMax>
-        <zoomMin>100</zoomMin>
       </LabelStyle>
     </Style>
     <Style>
       <value>ROUTE_TYPE_11</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff008000</color>
         <width>2</width>
@@ -210,31 +163,38 @@
         <fontSize>13</fontSize>
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>200000</zoomMax>
-        <zoomMin>100</zoomMin>
+      </LabelStyle>
+    </Style>
+
+    <Style>
+      <value>ROUTE_TYPE_12</value>
+      <LineStyle>
+        <color>ff0000ff</color>
+        <width>2</width>
+      </LineStyle>
+      <LabelStyle>
+        <color>ff0000ff</color>
+        <fontSize>13</fontSize>
+        <bold>0</bold>
+        <italic>0</italic>
       </LabelStyle>
     </Style>
     <Style>
       <value>ROUTE_TYPE_13</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff660099</color>
         <width>2</width>
       </LineStyle>
       <LabelStyle>
+
         <color>ff660099</color>
         <fontSize>13</fontSize>
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>200000</zoomMax>
-        <zoomMin>100</zoomMin>
       </LabelStyle>
     </Style>
     <Style>
       <value>ROUTE_TYPE_02</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff660099</color>
         <width>2</width>
@@ -244,15 +204,11 @@
         <fontSize>13</fontSize>
         <bold>0</bold>
         <italic>0</italic>
-        <zoomMax>200000</zoomMax>
-        <zoomMin>100</zoomMin>
       </LabelStyle>
     </Style>
     <!-- ─── Стиль для класса "main"─── -->
     <Style>
       <value>main</value>
-      <zoomMax>200000</zoomMax>
-      <zoomMin>100</zoomMin>
       <LineStyle>
         <color>ff0000ff</color>
         <width>4</width>
@@ -262,14 +218,8 @@
         <fontSize>12</fontSize>
         <bold>1</bold>
         <italic>0</italic>
-        <zoomMax>100000</zoomMax>
-        <zoomMin>200</zoomMin>
       </LabelStyle>
     </Style>
-
   </styles>
-	  
-
-
   </layers>
 </template>

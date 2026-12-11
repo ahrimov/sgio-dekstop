@@ -13,6 +13,7 @@
       <encoding>UTF-8</encoding>
       <crs>3857</crs>
       <geometry>MULTIPOINT</geometry>
+      <LabelColumn>description</LabelColumn>
       <attributes>
         <attribute type="DOUBLE">
           <id>ili_data_id</id>
@@ -65,9 +66,6 @@
           <editable>0</editable>
         </attribute>
       </attributes>
-      <attrPrimary>weld_number</attrPrimary>
-      <attrSecondary></attrSecondary>
-      <labelsOnMap />
       <styles>
         <Style>
           <value>1003_LNK</value>
@@ -75,6 +73,19 @@
             <href>assets/1003_LNK.png</href>
             <size>30</size>
           </IconStyle>
+		<LabelStyle>
+        <zoomMin></zoomMin>
+        <zoomMax></zoomMax>
+        <color>FF000000</color>
+        <fontSize>14</fontSize>
+		<align>middle</align>
+        <bold>1</bold>
+        <italic>0</italic>
+        <underline>0</underline>
+        <auto>1</auto>
+        <duplicate>0</duplicate>
+        <overlap>1</overlap>
+      </LabelStyle>
         </Style>
         <Style>
           <value>1003_NOTLNK</value>
@@ -82,6 +93,19 @@
             <href>assets/1003_NOTLNK.png</href>
             <size>30</size>
           </IconStyle>
+		 <LabelStyle>
+        <zoomMin></zoomMin>
+        <zoomMax></zoomMax>
+        <color>FF000000</color>
+        <fontSize>14</fontSize>
+		<align>middle</align>
+        <bold>1</bold>
+        <italic>0</italic>
+        <underline>0</underline>
+        <auto>1</auto>
+        <duplicate>0</duplicate>
+        <overlap>1</overlap>
+      </LabelStyle>
         </Style>
         <Style>
           <value>1004_LNK</value>
@@ -96,34 +120,21 @@
             <href>assets/1004_NOTLNK.png</href>
             <size>30</size>
           </IconStyle>
+		 <LabelStyle>
+        <zoomMin>NaN</zoomMin>
+        <zoomMax>NaN</zoomMax>
+        <color>FF000000</color>
+        <fontSize>14</fontSize>
+		<align>middle</align>
+        <bold>1</bold>
+        <italic>0</italic>
+        <underline>0</underline>
+        <auto>1</auto>
+        <duplicate>0</duplicate>
+        <overlap>1</overlap>
+      </LabelStyle>
         </Style>
       </styles>
-      <geometryStyle>
-        <colorFill>#FFC00000</colorFill>
-        <colorBorder>#FF000000</colorBorder>
-        <sizePoint>5</sizePoint>
-        <Rule>
-          <PointSymbolizer uom="http://www.opengeospatial.org/se/units/pixel">
-            <Graphic>
-              <Mark>
-                <Fill>
-                  <CssParameter name="fill">#FFC00000</CssParameter>
-                  <CssParameter name="fill-opacity">1.0</CssParameter>
-                </Fill>
-                <Stroke>
-                  <CssParameter name="stroke">#000000</CssParameter>
-                  <CssParameter name="stroke-width">2.00</CssParameter>
-                  <CssParameter name="stroke-opacity">1.0</CssParameter>
-                </Stroke>
-                <WellKnownName>circle</WellKnownName>
-              </Mark>
-              <Size>5.00</Size>
-              <Opacity>1.00</Opacity>
-              <Rotation>0.00</Rotation>
-            </Graphic>
-          </PointSymbolizer>
-        </Rule>
-      </geometryStyle>
     </layerDb>
   </layers>
 </template>
