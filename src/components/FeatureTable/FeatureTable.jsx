@@ -14,7 +14,7 @@ import infoIcon from '../../assets/resources/images/assets/info.png';
 import showOnMapIcon from '../../assets/resources/images/assets/showOnMap.png';
 import deleteIcon from '../../assets/resources/images/assets/delete.png';
 import exportIcon from '../../assets/resources/images/assets/exportNAV.png';
-import filterIconImage from '../../assets/resources/images/assets/80/filter_light.png';
+import filterIconImage from '../../assets/resources/images/assets/filter.png';
 import { showOnMap, showMultipleOnMap } from '../../store/showOnMap.js';
 import { showInfo } from '../../store/featuredInfoEvent.js';
 import { exportSelectedFeaturesToKML } from '../../features/KMLLayer/exportSelectedFeaturesToKML.js';
@@ -593,7 +593,6 @@ const TableWrapper = styled.div`
 		width: 16px;
 		height: 16px;
 		object-fit: contain;
-		filter: brightness(0) invert(1);
 	}
 
 	.ant-table-thead th {

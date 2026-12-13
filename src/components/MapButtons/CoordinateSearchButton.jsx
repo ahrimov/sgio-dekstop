@@ -2,7 +2,7 @@ import React, { useState, useMemo, useCallback } from 'react';
 import styled from 'styled-components';
 import FloatingWindow from '../FloatingWindow/FloatingWindow.jsx';
 import { useWindowControls } from '../WindowControls/useWindowControls.js';
-import { MEDIUM_BLUE, MEDIUM_DARK_BLUE, ORANGE } from '../../consts/style.js';
+import { DARK_BLUE, MEDIUM_BLUE, MEDIUM_DARK_BLUE, ORANGE } from '../../consts/style.js';
 import showOnMapIcon from '../../assets/resources/images/assets/showOnMap.png';
 import { Button } from 'antd';
 import { SearchByWGSCoordinatesForm } from '../CoordinateSearch/SearchByWGSCoordinatesForm.jsx';
@@ -181,7 +181,7 @@ const ButtonStyle = styled.button`
 	cursor: pointer;
 	transition: all 0.2s ease;
 	min-width: 100px;
-	background: ${MEDIUM_BLUE};
+	background: ${DARK_BLUE};
 	color: white;
 
 	&:hover {

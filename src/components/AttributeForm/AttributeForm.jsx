@@ -5,8 +5,10 @@ import FloatingWindow from '../FloatingWindow/FloatingWindow.jsx';
 import './style.css';
 import { addNewFeature } from '../../features/saveFeature/addNewFeature.js';
 import { useWindowControls } from '../WindowControls/useWindowControls.js';
+import { DARK_BLUE } from '../../consts/style.js';
 
 const { Option } = Select;
+const actionButtonTheme = { token: { colorPrimary: DARK_BLUE } };
 
 const AttributeForm = ({ feature, layer, onSave, onCancel }) => {
 	const windowId = 'attribute-form';
@@ -149,19 +151,21 @@ const AttributeForm = ({ feature, layer, onSave, onCancel }) => {
 				}}
 				style={{ overflow: 'auto', cursor: 'default' }}
 				actions={[
-					<Space key="actions">
-						<Button onClick={onCancel} icon={<CloseOutlined />}>
-							Отменить
-						</Button>
-						<Button
-							type="primary"
-							onClick={handleSave}
-							icon={<CheckOutlined />}
-							loading={loading}
-						>
-							Сохранить
-						</Button>
-					</Space>,
+					<ConfigProvider key="actions" theme={actionButtonTheme}>
+						<Space>
+							<Button type="primary" onClick={onCancel} icon={<CloseOutlined />}>
+								Отменить
+							</Button>
+							<Button
+								type="primary"
+								onClick={handleSave}
+								icon={<CheckOutlined />}
+								loading={loading}
+							>
+								Сохранить
+							</Button>
+						</Space>
+					</ConfigProvider>,
 				]}
 			>
 				<ConfigProvider

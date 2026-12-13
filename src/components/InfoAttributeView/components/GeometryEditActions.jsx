@@ -1,7 +1,10 @@
 import React from 'react';
-import { Space, Button } from 'antd';
+import { Space, Button, ConfigProvider } from 'antd';
 import { CheckOutlined } from '@ant-design/icons';
 import deleteIcon from '../../../assets/resources/images/assets/delete.png';
+import { DARK_BLUE } from '../../../consts/style.js';
+
+const actionButtonTheme = { token: { colorPrimary: DARK_BLUE } };
 
 /**
  * Component for rendering geometry editing action buttons
@@ -11,29 +14,32 @@ import deleteIcon from '../../../assets/resources/images/assets/delete.png';
  */
 export function GeometryEditActions({ handleCancelEditGeometry, finishGeometryEdit, loading }) {
 	return (
-		<Space key="geometry-actions">
-			<Button
-				onClick={handleCancelEditGeometry}
-				icon={
-					<img
-						src={deleteIcon}
-						alt=""
-						width={20}
-						height={20}
-						style={{ transform: 'translateY(2px)' }}
-					/>
-				}
-			>
-				Отменить
-			</Button>
-			<Button
-				type="primary"
-				onClick={finishGeometryEdit}
-				icon={<CheckOutlined />}
-				loading={loading}
-			>
-				Сохранить геометрию
-			</Button>
-		</Space>
+		<ConfigProvider theme={actionButtonTheme}>
+			<Space key="geometry-actions">
+				<Button
+					type="primary"
+					onClick={handleCancelEditGeometry}
+					icon={
+						<img
+							src={deleteIcon}
+							alt=""
+							width={20}
+							height={20}
+							style={{ transform: 'translateY(2px)' }}
+						/>
+					}
+				>
+					Отменить
+				</Button>
+				<Button
+					type="primary"
+					onClick={finishGeometryEdit}
+					icon={<CheckOutlined />}
+					loading={loading}
+				>
+					Сохранить геометрию
+				</Button>
+			</Space>
+		</ConfigProvider>
 	);
 }
