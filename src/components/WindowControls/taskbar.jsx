@@ -13,9 +13,10 @@ export function Taskbar() {
 	});
 
 	const minimizedWindows = Object.values(windows).filter(w => w.isMinimized);
+	if (minimizedWindows.length === 0) return null;
 
 	return (
-		<TaskbarContainer>
+		<TaskbarContainer className="taskbar">
 			<LeftBlock></LeftBlock>
 			<RightBlock>
 				{minimizedWindows.map(window => (

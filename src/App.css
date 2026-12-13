@@ -59,23 +59,17 @@ body {
 	filter: brightness(0) invert(1);
 }
 
-.bottom {
-	height: 40px;
-	background: #003366;
-	color: white;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	-webkit-app-region: drag;
-}
-
 .app {
 	width: 100vw;
-	height: calc(100vh - 80px);
+	height: calc(100vh - 30px);
 	overflow: hidden;
 	display: flex;
 	flex-direction: column;
 	background: #003366;
+}
+
+.app:has(.taskbar) {
+	height: calc(100vh - 80px);
 }
 
 .app-controls {
