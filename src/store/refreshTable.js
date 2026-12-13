@@ -32,9 +32,9 @@ const ILI_LAYER_IDS = [
 export const virtMarkerChanged = createEvent();
 
 const VIRT_MARKER_SUCCESS_MESSAGES = {
-	added: 'Виртуальный репер добавлен, отчёт ВТД успешно пересчитан',
-	updated: 'Виртуальный репер изменён, отчёт ВТД успешно пересчитан',
-	deleted: 'Виртуальный репер удалён, отчёт ВТД успешно пересчитан',
+	added: 'Виртуальный репер добавлен. Связь с данными геодезии: ПРИВЯЗАН.',
+	updated: 'Виртуальный репер изменён.',
+	deleted: 'Виртуальный репер удалён. Связь с данными геодезии: НЕ_ПРИВЯЗАН.',
 };
 
 /**
@@ -150,12 +150,12 @@ export async function refreshAfterVirtMarkerChange(operation) {
 		finishVirtMarkerRecalc();
 	}
 
-	if (reportRecalculated) {
-		const message =
-			VIRT_MARKER_SUCCESS_MESSAGES[operation] ??
-			'Изменения виртуального репера сохранены, отчёт ВТД успешно пересчитан';
-		showAlert('Виртуальный репер', message);
-	}
+	const message =
+		VIRT_MARKER_SUCCESS_MESSAGES[operation] ?? 'Изменения виртуального репера сохранены.';
+	showAlert(
+		'Виртуальный репер',
+		`${message} Отчёт ВТД ${reportRecalculated ? 'успешно пересчитан.' : 'не пересчитан.'}`
+	);
 }
 
 virtMarkerChanged.watch(operation => {

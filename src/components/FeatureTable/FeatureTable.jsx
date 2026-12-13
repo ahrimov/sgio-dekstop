@@ -218,6 +218,13 @@ export function FeatureTable({ layer }) {
 					showTitle: true,
 				},
 			};
+			if (layer.id === 'SGIO_ILI_DATA_VIRT_MARKER' && atrib.name === 'control_point_lf') {
+				return {
+					...base,
+					render: value =>
+						value === 'ПРИВЯЗАН' || value === 'Y' ? 'ПРИВЯЗАН' : 'НЕ_ПРИВЯЗАН',
+				};
+			}
 			switch (atrib.type) {
 				case 'STRING':
 					return {
@@ -286,7 +293,7 @@ export function FeatureTable({ layer }) {
 
 		// Возвращаем массив с колонкой номера строки в начале
 		return [rowNumberColumn, ...attributeColumns];
-	}, [antdFilters, layer.atribs, pagination]);
+	}, [antdFilters, layer.atribs, layer.id, pagination]);
 
 	const infoColumn = {
 		title: '',

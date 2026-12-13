@@ -7,7 +7,7 @@
       <table>sgio_ili_data</table>
       <primary>ili_data_id</primary>
       <where_clause> anomaly_type_cl in (1004,1003)</where_clause>
-      <style_clause>ANOMALY_TYPE_CL||CASE WHEN ref_event_id is not null THEN '_LNK' ELSE '_NOTLNK' END</style_clause>
+      <style_clause>ANOMALY_TYPE_CL||CASE WHEN control_point_lf = 'Y' THEN '_LNK' ELSE '_NOTLNK' END</style_clause>
       <show_buttons>add,import,export</show_buttons>
       <geometry_column>AsText(GeomFromText('POINT('||x_coord||' '||y_coord||')', 4326)) geom</geometry_column>
       <encoding>UTF-8</encoding>
@@ -52,6 +52,15 @@
           <label>Геодезич. линейная дист.</label>
           <required>0</required>
           <editable>0</editable>
+        </attribute>
+        <attribute type="ENUM">
+          <id>control_point_lf</id>
+          <label>Налич.связи с данными геодезии</label>
+          <required>0</required>
+          <editable>0</editable>
+          <visible>false</visible>
+          <width>190</width>
+          <options>Y#ПРИВЯЗАН|N#НЕ_ПРИВЯЗАН</options>
         </attribute>
         <attribute type="STRING">
           <id>feature_description</id>

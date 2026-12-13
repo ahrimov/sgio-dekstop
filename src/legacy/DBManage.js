@@ -1,6 +1,7 @@
 import { Vector } from 'ol/source.js';
 import WKT from 'ol/format/WKT.js';
 import Feature from 'ol/Feature.js';
+import { LayerAtribs } from './Map.js';
 
 let db;
 
@@ -8,6 +9,14 @@ const VIRT_MARKER_LAYER_ID = 'SGIO_ILI_DATA_VIRT_MARKER';
 const VIRT_MARKER_WHERE_CLAUSE = 'anomaly_type_cl in (1004,1003)';
 const VIRT_MARKER_STYLE_CLAUSE =
 	"ANOMALY_TYPE_CL||CASE WHEN control_point_lf = 'Y' THEN '_LNK' ELSE '_NOTLNK' END";
+const VIRT_MARKER_LINK_ATTRIBUTE = new LayerAtribs(
+	'control_point_lf',
+	'Налич.связи с данными геодезии',
+	'ENUM',
+	false,
+	{ Y: 'ПРИВЯЗАН', N: 'НЕ_ПРИВЯЗАН' },
+	190,
+);
 
 function applyRuntimeLayerRules(layer) {
 	if (layer.id !== VIRT_MARKER_LAYER_ID) return;
@@ -16,6 +25,9 @@ function applyRuntimeLayerRules(layer) {
 	// by a running renderer. Keep the critical visibility/style rule current on every reload.
 	layer.whereClause = VIRT_MARKER_WHERE_CLAUSE;
 	layer.styleClause = VIRT_MARKER_STYLE_CLAUSE;
+	if (!layer.atribs.some(atrib => atrib.name === VIRT_MARKER_LINK_ATTRIBUTE.name)) {
+		layer.atribs.push(VIRT_MARKER_LINK_ATTRIBUTE);
+	}
 }
 
 /**
