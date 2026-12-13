@@ -124,6 +124,10 @@
 		},
 		"extraResources": [
 			{
+				"from": "build/icons/taskbar.png",
+				"to": "icons/taskbar.png"
+			},
+			{
 				"from": "src/assets/resources/Project",
 				"to": "resources/Project",
 				"filter": [

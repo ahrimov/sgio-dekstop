@@ -8,10 +8,9 @@ const __dirname = path.dirname(__filename);
 export function createMainWindow(profile = 'prod') {
 	const isDebug = profile === 'debug';
 	// The packaged app and its shortcuts keep icon.png; only the window uses the white icon.
-	const iconName = process.platform === 'darwin' ? 'icon.png' : 'taskbar.png';
-	const iconPath = !app.isPackaged
-		? path.join(app.getAppPath(), 'build', 'icons', iconName)
-		: path.join(__dirname, '..', 'build', 'icons', iconName);
+	const windowIconPath = app.isPackaged
+		? path.join(process.resourcesPath, 'icons', 'taskbar.png')
+		: path.join(app.getAppPath(), 'build', 'icons', 'taskbar.png');
 
 	const mainWindow = new BrowserWindow({
 		width: 1400,
@@ -35,7 +34,7 @@ export function createMainWindow(profile = 'prod') {
 			allowRunningInsecureContent: true,
 			preload: path.join(__dirname, 'preload.js'),
 		},
-		icon: iconPath,
+		...(process.platform !== 'darwin' ? { icon: windowIconPath } : {}),
 	});
 	mainWindow.maximize();
 
