@@ -8,9 +8,12 @@ const __dirname = path.dirname(__filename);
 export function createMainWindow(profile = 'prod') {
 	const isDebug = profile === 'debug';
 	// The packaged app and its shortcuts keep icon.png; only the window uses the white icon.
-	const windowIconPath = app.isPackaged
-		? path.join(process.resourcesPath, 'icons', 'taskbar.png')
-		: path.join(app.getAppPath(), 'build', 'icons', 'taskbar.png');
+	const iconDirectory = app.isPackaged
+		? path.join(process.resourcesPath, 'icons')
+		: path.join(app.getAppPath(), 'build', 'icons');
+	const windowIconPath = path.join(iconDirectory, 'taskbar.png');
+	const appId = isDebug ? 'sgio-desktop-debug' : 'sgio-desktop';
+	if (process.platform === 'win32') app.setAppUserModelId(appId);
 
 	const mainWindow = new BrowserWindow({
 		width: 1400,
@@ -36,6 +39,16 @@ export function createMainWindow(profile = 'prod') {
 		},
 		...(process.platform !== 'darwin' ? { icon: windowIconPath } : {}),
 	});
+	if (process.platform === 'win32') {
+		// The installed app's taskbar group can use the shortcut icon instead of the window icon.
+		mainWindow.setAppDetails({
+			appId,
+			appIconPath: path.join(iconDirectory, 'taskbar.ico'),
+			...(app.isPackaged
+				? { relaunchCommand: process.execPath, relaunchDisplayName: app.getName() }
+				: {}),
+		});
+	}
 	mainWindow.maximize();
 
 	if (isDebug) {
