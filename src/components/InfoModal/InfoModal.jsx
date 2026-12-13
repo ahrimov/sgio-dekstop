@@ -3,12 +3,14 @@ import { Modal } from 'antd';
 import { useUnit } from 'effector-react';
 import { DARK_BLUE } from '../../consts/style.js';
 import { $infoModalVisible, closeInfoModal } from './store.js'; // пути поправь
+import './InfoModal.css';
 
 export function InfoModal() {
 	const visible = useUnit($infoModalVisible);
 
 	return (
 		<Modal
+			className="info-modal"
 			open={visible}
 			onCancel={closeInfoModal}
 			onOk={closeInfoModal}

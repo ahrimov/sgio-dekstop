@@ -1,0 +1,44 @@
+.info-modal .ant-modal-container {
+	padding: 0 !important;
+}
+
+.info-modal .ant-modal-content {
+	padding: 0;
+	overflow: hidden;
+	border-radius: 8px;
+}
+
+.info-modal .ant-modal-header {
+	margin-bottom: 0;
+	padding: 16px 24px;
+	background: #1166a2;
+}
+
+.info-modal .ant-modal-title {
+	color: #ffffff;
+	font-size: 16px;
+	font-weight: 500;
+}
+
+.info-modal .ant-modal-close {
+	top: 13px;
+	inset-inline-end: 24px;
+	width: 28px;
+	height: 28px;
+	color: #ffffff;
+	border: 1px solid #ffffff;
+}
+
+.info-modal .ant-modal-close:hover {
+	color: #000000;
+	background: #ffffff;
+}
+
+.info-modal .ant-modal-body {
+	padding: 20px 24px;
+}
+
+.info-modal .ant-modal-footer {
+	margin-top: 0;
+	padding: 0 24px 20px;
+}
