@@ -32,6 +32,39 @@ let configUpdateCallback = null;
 
 export let currentMapView = null;
 
+class SafeVectorLayer extends VectorLayer {
+	logRenderError(error) {
+		if (this.renderErrorLogged) return;
+		console.error(`[XMLParser] Failed to render layer ${this.get('id')}:`, error);
+		this.renderErrorLogged = true;
+	}
+
+	render(frameState, target) {
+		try {
+			return super.render(frameState, target);
+		} catch (error) {
+			this.logRenderError(error);
+			return null;
+		}
+	}
+
+	renderDeclutter(frameState, layerState) {
+		try {
+			return super.renderDeclutter(frameState, layerState);
+		} catch (error) {
+			this.logRenderError(error);
+		}
+	}
+
+	renderDeferred(frameState) {
+		try {
+			return super.renderDeferred(frameState);
+		} catch (error) {
+			this.logRenderError(error);
+		}
+	}
+}
+
 export function setProgressCallbacks(callbacks) {
 	progressCallbacks = callbacks;
 }
@@ -168,12 +201,17 @@ export function configParser(data) {
 
 	async function processLayersSerially() {
 		for (const layerName of layersName) {
-			await new Promise(resolve => {
-				openFile(root_directory + pathToLayers + layerName, data => {
-					layerParser(data, layerName).then(resolve);
-					updateLayerProgress(layerName);
+			try {
+				let data;
+				await openFile(root_directory + pathToLayers + layerName, contents => {
+					data = contents;
 				});
-			});
+				if (data !== undefined) await layerParser(data, layerName);
+			} catch (error) {
+				console.error(`[XMLParser] Failed to load layer ${layerName}:`, error);
+			} finally {
+				updateLayerProgress(layerName);
+			}
 		}
 		addExistingKMLLayers(updateTotalLayersCount, updateLayerProgress);
 	}
@@ -191,119 +229,120 @@ export function configParser(data) {
 
 		const geometryType = dom.getElementsByTagName('geometry').item(0).textContent;
 		let styles = {};
+		let fallbackStyle;
+		const getFallbackStyle = () => {
+			if (fallbackStyle) return fallbackStyle;
+			switch (geometryType) {
+				case 'MULTIPOLYGON':
+					fallbackStyle = new Style({
+						fill: new Fill({ color: generateColor() }),
+						stroke: new Stroke({ color: '#000000', width: 1 }),
+					});
+					break;
+				case 'MULTILINESTRING':
+					fallbackStyle = new Style({
+						stroke: new Stroke({ color: generateColor(), width: 2 }),
+					});
+					break;
+				default:
+					fallbackStyle = new Style({
+						image: new Circle({
+							fill: new Fill({ color: generateColor() }),
+							radius: 3,
+						}),
+					});
+			}
+			fallbackStyle.setText(new Text({ fill: new Fill({ color: '#000000' }) }));
+			return fallbackStyle;
+		};
 		switch (geometryType) {
 			case 'MULTIPOINT':
 				try {
 					styles = await pointStyleParse(dom);
-				} catch {
-					styles = {
-						default: new Style({
-							image: new Circle({
-								fill: new Fill({ color: generateColor() }),
-								radius: 3,
-							}),
-							text: new Text({
-								fill: new Fill({ color: '#000000' }),
-							}),
-						}),
-					};
+				} catch (error) {
+					console.warn(`[XMLParser] Invalid style in ${title}:`, error);
+					styles = { default: getFallbackStyle() };
 				}
 				break;
 			case 'MULTIPOLYGON':
 				try {
 					styles = polygonStyleParse(dom);
-				} catch {
-					styles = {
-						default: new Style({
-							fill: new Fill({
-								color: generateColor(),
-							}),
-							stroke: new Stroke({
-								color: 'rgb(0,0,0)',
-								width: 1,
-							}),
-							text: new Text({
-								fill: new Fill({ color: '#000000' }),
-							}),
-						}),
-					};
+				} catch (error) {
+					console.warn(`[XMLParser] Invalid style in ${title}:`, error);
+					styles = { default: getFallbackStyle() };
 				}
 				break;
 			case 'MULTILINESTRING':
 				try {
 					styles = lineStyleParse(dom);
-				} catch {
-					styles = {
-						default: new Style({
-							stroke: new Stroke({
-								color: generateColor(),
-								width: 2,
-							}),
-							text: new Text({
-								fill: new Fill({ color: '#000000' }),
-							}),
-						}),
-					};
+				} catch (error) {
+					console.warn(`[XMLParser] Invalid style in ${title}:`, error);
+					styles = { default: getFallbackStyle() };
 				}
 				break;
 			default:
-				styles = {
-					default: new Style({
-						image: new Circle({
-							fill: new Fill({ color: generateColor() }),
-							radius: 3,
-						}),
-						text: new Text({
-							fill: new Fill({ color: '#000000' }),
-						}),
-					}),
-				};
+				styles = { default: getFallbackStyle() };
 		}
 
 		if (styles['UNKNOWN']) styles['default'] = styles['UNKNOWN'];
 
-		const layer = new VectorLayer({
+		const layer = new SafeVectorLayer({
 			renderMode: 'image',
 			declutter: true,
 		});
 
+		const warnedTypes = new Set();
 		layer.setStyle(function (feature) {
-			let featureStyle;
 			const type = feature.type || 'default';
-			if (type !== 'UNKNOWN' && styles[type] !== void 0 && styles[type]) {
-				featureStyle = styles[type];
-			} else {
-				if (styles['default'] === void 0) featureStyle = styles['default_old'];
-				else featureStyle = styles['default'];
+			const configuredStyle =
+				(type !== 'UNKNOWN' && styles[type]) || styles['default'] || styles['default_old'];
+			const missingStyleKey = `missing:${type}`;
+			if (!configuredStyle && !warnedTypes.has(missingStyleKey)) {
+				console.warn(`[XMLParser] No style for type ${type} in ${title}; using fallback`);
+				warnedTypes.add(missingStyleKey);
 			}
-			const mapZoom = map.getView().getZoom();
-			if (
-				!map.localMap &&
-				((!map.draw && !map.modify) ||
-					(map.draw?.currentFeature !== feature && map.modify?.modifyFeature !== feature))
-			) {
-				let zoomMin = getZoomFromMeters(featureStyle.zoomMin, map);
-				if (isNaN(zoomMin)) zoomMin = 0;
-				let zoomMax = getZoomFromMeters(featureStyle.zoomMax, map);
-				if (isNaN(zoomMax)) zoomMax = Infinity;
-				if (mapZoom < zoomMin || mapZoom > zoomMax) {
-					return new Style({});
+			try {
+				const featureStyle = configuredStyle || getFallbackStyle();
+				const mapZoom = map.getView().getZoom();
+				if (
+					!map.localMap &&
+					((!map.draw && !map.modify) ||
+						(map.draw?.currentFeature !== feature &&
+							map.modify?.modifyFeature !== feature))
+				) {
+					let zoomMin = getZoomFromMeters(featureStyle.zoomMin, map);
+					if (isNaN(zoomMin)) zoomMin = 0;
+					let zoomMax = getZoomFromMeters(featureStyle.zoomMax, map);
+					if (isNaN(zoomMax)) zoomMax = Infinity;
+					if (mapZoom < zoomMin || mapZoom > zoomMax) {
+						return new Style({});
+					}
 				}
+				const renderedStyle = featureStyle.clone();
+				const featureGeometryType = feature.getGeometry()?.getType();
+				if (
+					feature.label &&
+					!(
+						(featureGeometryType === 'MultiLineString' ||
+							featureGeometryType === 'LineString') &&
+						mapZoom >= 19
+					)
+				) {
+					const labelStyle = renderedStyle.getText();
+					if (labelStyle) {
+						labelStyle.setText(String(feature.label));
+						renderedStyle.setText(labelStyle);
+					}
+				}
+				return renderedStyle;
+			} catch (error) {
+				const renderErrorKey = `render:${type}`;
+				if (!warnedTypes.has(renderErrorKey)) {
+					console.warn(`[XMLParser] Failed to render style ${type} in ${title}:`, error);
+					warnedTypes.add(renderErrorKey);
+				}
+				return getFallbackStyle();
 			}
-			featureStyle = featureStyle.clone();
-			const geometryType = feature.getGeometry().getType();
-			if (
-				feature.label &&
-				!(
-					(geometryType === 'MultiLineString' || geometryType === 'LineString') &&
-					mapZoom >= 19
-				)
-			) {
-				const featureLabelStyle = featureStyle.getText();
-				featureLabelStyle.setText(feature.label);
-				featureStyle.setText(featureLabelStyle);
-			}
-			return featureStyle;
 		});
 
 		layer.set('id', dom.getElementsByTagName('id').item(0).textContent);
