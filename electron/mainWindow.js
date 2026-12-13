@@ -7,10 +7,11 @@ const __dirname = path.dirname(__filename);
 
 export function createMainWindow(profile = 'prod') {
 	const isDebug = profile === 'debug';
-	// Определяем путь к иконке в зависимости от режима
+	// The packaged app and its shortcuts keep icon.png; only the window uses the white icon.
+	const iconName = process.platform === 'darwin' ? 'icon.png' : 'taskbar.png';
 	const iconPath = !app.isPackaged
-		? path.join(app.getAppPath(), 'build', 'icons', 'icon.png')
-		: path.join(__dirname, '..', 'build', 'icons', 'icon.png');
+		? path.join(app.getAppPath(), 'build', 'icons', iconName)
+		: path.join(__dirname, '..', 'build', 'icons', iconName);
 
 	const mainWindow = new BrowserWindow({
 		width: 1400,

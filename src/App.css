@@ -42,11 +42,21 @@ body {
 	background: #003366;
 	color: white;
 	display: flex;
-	justify-content: center;
+	justify-content: flex-start;
 	align-items: center;
+	gap: 8px;
+	padding: 0 10px;
 	-webkit-app-region: drag;
 	position: relative;
 	z-index: 100000;
+}
+
+.titlebar-icon {
+	width: 20px;
+	height: 20px;
+	flex: 0 0 20px;
+	background: url('./assets/resources/sgio.png') center / contain no-repeat;
+	filter: brightness(0) invert(1);
 }
 
 .bottom {

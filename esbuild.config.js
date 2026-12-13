@@ -5,21 +5,28 @@ import fs from 'fs';
 import path from 'path';
 import process from 'node:process';
 
-function htmlPlugin(distDir) {
+function htmlPlugin(distDir, watchTemplate = false) {
+  const writeHtml = () => {
+    if (!fs.existsSync(distDir)) fs.mkdirSync(distDir, { recursive: true });
+    const htmlTemplate = fs.readFileSync('./public/index.html', 'utf8');
+    fs.writeFileSync(
+      path.join(distDir, 'index.html'),
+      htmlTemplate.replace(
+        '</body>',
+        `<link rel="stylesheet" href="index.css">\n<script src="index.js"></script></body>`
+      )
+    );
+  };
+
   return {
     name: 'html-template',
     setup(build) {
-      build.onEnd(() => {
-        if (!fs.existsSync(distDir)) fs.mkdirSync(distDir, { recursive: true });
-        const htmlTemplate = fs.readFileSync('./public/index.html', 'utf8');
-        fs.writeFileSync(
-          path.join(distDir, 'index.html'),
-          htmlTemplate.replace(
-            '</body>',
-            `<link rel="stylesheet" href="index.css">\n<script src="index.js"></script></body>`
-          )
-        );
-      });
+      build.onEnd(writeHtml);
+      if (watchTemplate) {
+        fs.watchFile('./public/index.html', { interval: 500 }, (current, previous) => {
+          if (current.mtimeMs && current.mtimeMs !== previous.mtimeMs) writeHtml();
+        });
+      }
     }
   };
 }
@@ -52,7 +59,7 @@ function getBuildOptions(distDir, { minify = false, sourcemap = true, mode = 'de
           }
         ]
       }),
-      htmlPlugin(distDir)
+      htmlPlugin(distDir, process.argv.includes('--dev'))
     ],
     sourcemap,
     minify,
