@@ -2,6 +2,7 @@ import TileLayer from 'ol/layer/Tile.js';
 import { get as getProjection } from 'ol/proj.js';
 import XYZ from 'ol/source/XYZ.js';
 import TileState from 'ol/TileState.js';
+import { createXYZ } from 'ol/tilegrid.js';
 import { warnTileCacheLimit } from './tileCacheWarning.js';
 
 const LOCAL_TILE_ORIGIN = 'sgio-tile://tiles';
@@ -104,22 +105,46 @@ function createRasterLayer(config, fallbackZIndex, mode) {
 	const url = isOffline
 		? `${LOCAL_TILE_ORIGIN}/${config.tree}/${config.urlTemplate}`
 		: config.remoteUrl;
+	// EPSG:3395 has no registered extent. Its inferred extent does not match the Yandex tile grid.
+	const tileGrid =
+		config.projection === 'EPSG:3395'
+			? createXYZ({
+					extent: getProjection('EPSG:3857').getExtent(),
+					minZoom,
+					maxZoom,
+					tileSize: config.tileSize,
+				})
+			: undefined;
 
 	let layer;
 	const source = new XYZ({
 		projection: config.projection,
 		url,
+		...(tileGrid && { tileGrid }),
 		minZoom,
 		maxZoom,
 		tileSize: config.tileSize,
 		crossOrigin: isOffline ? 'anonymous' : undefined,
 		wrapX: !isOffline,
+		...(isOffline && {
+			tileLoadFunction: createOfflineTileLoader(
+				config.tileSize,
+				config.urlTemplate.includes('{-y}')
+			),
+		}),
 		...(!isOffline && {
 			tileLoadFunction: createOnlineTileLoader(config.tree, available =>
 				layer.set('onlineAvailable', available)
 			),
 		}),
 	});
+	if (isOffline && config.projection !== 'EPSG:3857') {
+		// Reproject only up to the last local tile level, then let OpenLayers scale it.
+		source.setTileGridForProjection(
+			'EPSG:3857',
+			createXYZ({ minZoom, maxZoom, tileSize: config.tileSize })
+		);
+	}
 
 	layer = new TileLayer({
 		rasterConfig: { ...config },
@@ -132,7 +157,8 @@ function createRasterLayer(config, fallbackZIndex, mode) {
 		icon: config.icon,
 		// OpenLayers treats layer minZoom as exclusive, while the project config is inclusive.
 		minZoom: minZoom - MIN_ZOOM_TOLERANCE,
-		maxZoom,
+		// Keep the last available local level visible when the view zooms in further.
+		...(!isOffline && { maxZoom }),
 		kind: config.kind,
 		group: config.group,
 		parentId: config.parentId,
@@ -187,6 +213,50 @@ function assertNonEmptyString(value, fieldName) {
 
 function defaultErrorHandler(message) {
 	console.error(message);
+}
+
+export function createOfflineTileLoader(tileSize, invertedY) {
+	return async (tile, url) => {
+		try {
+			const response = await fetch(`${url}?fallback=parent`);
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+			const image = await createImageBitmap(await response.blob());
+			const canvas = document.createElement('canvas');
+			canvas.width = tileSize[0];
+			canvas.height = tileSize[1];
+
+			const sourceZoom = response.headers.get('X-Sgio-Tile-Source-Zoom');
+			if (sourceZoom === null) {
+				canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+			} else {
+				const [, , zoomText, xText, fileName] = new URL(url).pathname.split('/');
+				const scale = 2 ** (Number(zoomText) - Number(sourceZoom));
+				const x = Number(xText) % scale;
+				const y = Number(fileName.split('.')[0]) % scale;
+				const sourceWidth = image.width / scale;
+				const sourceHeight = image.height / scale;
+				canvas
+					.getContext('2d')
+					.drawImage(
+						image,
+						x * sourceWidth,
+						(invertedY ? scale - 1 - y : y) * sourceHeight,
+						sourceWidth,
+						sourceHeight,
+						0,
+						0,
+						canvas.width,
+						canvas.height
+					);
+			}
+			image.close();
+			tile.setImage(canvas);
+		} catch (error) {
+			console.error('Не удалось загрузить локальный тайл:', url, error);
+			tile.setState(TileState.ERROR);
+		}
+	};
 }
 
 export function createOnlineTileLoader(tree, onAvailability = () => {}) {

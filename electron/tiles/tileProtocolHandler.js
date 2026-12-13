@@ -4,6 +4,7 @@ import { getEmptyTilePath, resolveTilePath, TilePathError } from './tilePathReso
 
 const TILE_HEADERS = {
 	'Access-Control-Allow-Origin': '*',
+	'Access-Control-Expose-Headers': 'X-Sgio-Tile-Source-Zoom',
 	'Cache-Control': 'no-store',
 };
 
@@ -34,6 +35,51 @@ export function createTileProtocolHandler(
 			if (error.code !== 'ENOENT') {
 				console.error('Не удалось прочитать локальный тайл:', tile.filePath, error);
 			}
+			if (
+				error.code === 'ENOENT' &&
+				new URL(request.url).searchParams.get('fallback') === 'parent'
+			) {
+				const url = new URL(request.url);
+				const [, tree, zoomText, xText, fileName] = url.pathname.split('/');
+				const zoom = Number(zoomText);
+				const x = Number(xText);
+				const [yText, extension] = fileName.split('.');
+				const y = Number(yText);
+
+				for (let parentZoom = zoom - 1; parentZoom >= 0; parentZoom--) {
+					const divisor = 2 ** (zoom - parentZoom);
+					let parent;
+					try {
+						parent = resolveTilePath(
+							tileResourcesPath,
+							`sgio-tile://tiles/${tree}/${parentZoom}/${Math.floor(x / divisor)}/${Math.floor(y / divisor)}.${extension}`,
+							tileRules
+						);
+					} catch (parentError) {
+						if (parentError instanceof TilePathError && parentError.status === 403)
+							continue;
+						throw parentError;
+					}
+					try {
+						return createImageResponse(
+							await readFile(parent.filePath),
+							parent.contentType,
+							{
+								'X-Sgio-Tile-Source-Zoom': String(parentZoom),
+							}
+						);
+					} catch (parentError) {
+						if (parentError.code !== 'ENOENT') {
+							console.error(
+								'Не удалось прочитать родительский тайл:',
+								parent.filePath,
+								parentError
+							);
+							break;
+						}
+					}
+				}
+			}
 
 			try {
 				return createImageResponse(await emptyTilePromise, 'image/png');
@@ -45,12 +91,13 @@ export function createTileProtocolHandler(
 	};
 }
 
-function createImageResponse(data, contentType) {
+function createImageResponse(data, contentType, extraHeaders = {}) {
 	return new Response(data, {
 		status: 200,
 		headers: {
 			...TILE_HEADERS,
 			'Content-Type': contentType,
+			...extraHeaders,
 		},
 	});
 }

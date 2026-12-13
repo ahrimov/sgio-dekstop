@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +36,38 @@ test('возвращает прозрачный fallback для отсутств
 
 	const expected = await readFile(path.join(resourcesPath, 'images/empty_tile.png'));
 	assert.deepEqual(Buffer.from(await response.arrayBuffer()), expected);
+});
+
+test('сохраняет точный тайл и заполняет только отсутствующий сосед родительским', async () => {
+	const directory = await mkdtemp(path.join(os.tmpdir(), 'sgio-tiles-'));
+	try {
+		const parentDirectory = path.join(directory, 'tiletrees/yand_map/10/666');
+		const exactDirectory = path.join(directory, 'tiletrees/yand_map/12/2664');
+		await mkdir(parentDirectory, { recursive: true });
+		await mkdir(exactDirectory, { recursive: true });
+		const data = await readFile(path.join(resourcesPath, 'tiletrees/yand_map/10/666/708.png'));
+		const exactData = await readFile(
+			path.join(resourcesPath, 'tiletrees/yand_map/10/666/709.png')
+		);
+		await writeFile(path.join(parentDirectory, '708.png'), data);
+		await writeFile(path.join(exactDirectory, '2835.png'), exactData);
+		const handler = createTileProtocolHandler(directory, resourcesPath);
+		const exactResponse = await handler({
+			url: 'sgio-tile://tiles/yand_map/12/2664/2835.png?fallback=parent',
+		});
+		const fallbackResponse = await handler({
+			url: 'sgio-tile://tiles/yand_map/12/2665/2835.png?fallback=parent',
+		});
+
+		assert.equal(exactResponse.status, 200);
+		assert.equal(exactResponse.headers.get('X-Sgio-Tile-Source-Zoom'), null);
+		assert.deepEqual(Buffer.from(await exactResponse.arrayBuffer()), exactData);
+		assert.equal(fallbackResponse.status, 200);
+		assert.equal(fallbackResponse.headers.get('X-Sgio-Tile-Source-Zoom'), '10');
+		assert.deepEqual(Buffer.from(await fallbackResponse.arrayBuffer()), data);
+	} finally {
+		await rm(directory, { recursive: true, force: true });
+	}
 });
 
 test('не выдаёт файл по запрещённому пути', async () => {
