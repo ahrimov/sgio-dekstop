@@ -2,12 +2,11 @@ import { ipcMain as electronIpcMain, dialog, BrowserWindow } from 'electron';
 
 export function registerDialogIpc(ipcMain = electronIpcMain) {
 	ipcMain.handle('dialog-openFile', async (event, options) => {
-		const result = await dialog.showOpenDialog({
+		const window = BrowserWindow.fromWebContents(event.sender);
+		const result = await dialog.showOpenDialog(window, {
 			...options,
 			properties: ['openFile'],
 		});
-
-		console.log(result);
 
 		if (result.canceled || result.filePaths.length === 0) {
 			return null;
