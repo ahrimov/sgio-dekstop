@@ -37,6 +37,7 @@ export function createMainWindow(profile = 'prod') {
 		},
 		icon: iconPath,
 	});
+	mainWindow.maximize();
 
 	if (isDebug) {
 		const rendererDirectory = app.isPackaged ? 'debug' : 'dev';
