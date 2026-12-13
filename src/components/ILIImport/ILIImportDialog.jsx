@@ -365,6 +365,15 @@ const StyledForm = styled(Form)`
 		font-weight: 500;
 		color: ${MEDIUM_DARK_BLUE};
 	}
+
+	.ant-select-outlined:not(.ant-select-disabled):hover,
+	.ant-select-outlined:not(.ant-select-disabled).ant-select-focused {
+		border-color: ${DARK_BLUE};
+	}
+
+	.ant-select-outlined:not(.ant-select-disabled).ant-select-focused {
+		box-shadow: 0 0 0 2px rgba(17, 102, 162, 0.2);
+	}
 `;
 
 const FileInput = styled.input`
