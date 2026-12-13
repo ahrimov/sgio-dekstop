@@ -10,6 +10,7 @@ import { useConfig } from '../../context/ConfigContext.jsx';
 import { useMessage } from '../../context/MessageContext.jsx';
 import { filterSystemProperties } from '../../utils/filterSystemProperties.js';
 import { $infoAttributeState, CANCEL_EDITING, FINISH_EDITING } from './store.js';
+import { $mapInteractionMode, GEOMETRY_EDIT_INTERACTION } from '../../store/mapInteractionMode.js';
 import { AttributeEditForm } from './AttributeEditForm.jsx';
 import {
 	useFeatureHighlight,
@@ -112,16 +113,7 @@ export function InfoAttributeView({
 
 	const { config } = useConfig();
 	const infoAttributeState = useUnit($infoAttributeState);
-
-	const {
-		isGeometryEditing,
-		isGeometryEditingRef,
-		handleCancelEditGeometry,
-		handleCancelEditGeometryRef,
-		handleSaveGeometryEdit,
-		handleEditGeometryClick,
-		finishGeometryEdit,
-	} = useGeometryEditing(feature, layer, featureId, setFeature, setLoading);
+	const geometryEditingMode = useUnit($mapInteractionMode) === GEOMETRY_EDIT_INTERACTION;
 
 	const {
 		currentIndex,
@@ -130,10 +122,19 @@ export function InfoAttributeView({
 		isMultiple,
 		handlePrevious,
 		handleNext,
-	} = useFeatureNavigation(featuresByLayer, featureId, layer, isGeometryEditing);
+	} = useFeatureNavigation(featuresByLayer, featureId, layer, geometryEditingMode);
 
 	const activeFeatureId = currentFeatureData.feature.id;
 	const activeLayer = currentFeatureData.layer;
+	const {
+		isGeometryEditing,
+		isGeometryEditingRef,
+		handleCancelEditGeometry,
+		handleCancelEditGeometryRef,
+		handleSaveGeometryEdit,
+		handleEditGeometryClick,
+		finishGeometryEdit,
+	} = useGeometryEditing(activeLayer, activeFeatureId, setFeature, setLoading);
 
 	const windowId = useMemo(() => {
 		if (isMultiple) {

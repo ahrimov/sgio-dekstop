@@ -11,13 +11,12 @@ import { updateFeatureGeometry } from '../../../features/saveFeature/updateFeatu
 
 /**
  * Hook for managing geometry editing functionality
- * @param {Object} feature - OpenLayers feature object
  * @param {Object} layer - Layer object
  * @param {string} featureId - Feature ID
  * @param {Function} setFeature - State setter for feature
  * @param {Function} setLoading - State setter for loading
  */
-export function useGeometryEditing(feature, layer, featureId, setFeature, setLoading) {
+export function useGeometryEditing(layer, featureId, setFeature, setLoading) {
 	const isGeometryEditing = useUnit($mapInteractionMode) === GEOMETRY_EDIT_INTERACTION;
 	const isGeometryEditingRef = useRef(isGeometryEditing);
 
@@ -64,13 +63,17 @@ export function useGeometryEditing(feature, layer, featureId, setFeature, setLoa
 			handleCancelEditGeometry();
 			return;
 		}
+		const feature = layer
+			?.getSource()
+			.getFeatures()
+			.find(f => f.id === featureId);
 		if (!feature) {
 			console.error('Не удалось начать редактирование геометрии');
 			return;
 		}
 
 		startGeometryEdit({ feature, layer, fromProperties: true });
-	}, [feature, handleCancelEditGeometry, isGeometryEditing, layer]);
+	}, [featureId, handleCancelEditGeometry, isGeometryEditing, layer]);
 
 	return {
 		isGeometryEditing,

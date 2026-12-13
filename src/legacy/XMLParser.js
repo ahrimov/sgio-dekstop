@@ -40,6 +40,27 @@ export function setConfigUpdateCallback(callback) {
 	configUpdateCallback = callback;
 }
 
+function getDirectZoomValue(element, tagName) {
+	const zoomElement = Array.from(element?.childNodes || []).find(
+		child => child.nodeType === 1 && child.tagName === tagName
+	);
+	return parseFloat(zoomElement?.textContent);
+}
+
+function getLayerZoomValue(dom, tagName) {
+	const layerDb = dom.getElementsByTagName('layerDb').item(0);
+	const layerValue = getDirectZoomValue(layerDb, tagName);
+	if (!isNaN(layerValue)) return layerValue;
+	const rootValue = getDirectZoomValue(dom.getElementsByTagName('layers').item(0), tagName);
+	if (!isNaN(rootValue)) return rootValue;
+
+	// Existing single-style layers use the first style's range for the whole layer.
+	// Multiple styles need independent ranges, so no style can limit the entire layer.
+	const styles = dom.getElementsByTagName('styles').item(0);
+	if (styles?.getElementsByTagName('Style').length > 1) return NaN;
+	return parseFloat(dom.getElementsByTagName(tagName).item(0)?.textContent);
+}
+
 export function configParser(data) {
 	const parser = new DOMParser();
 	const dom = parser.parseFromString(data, 'application/xml');
@@ -319,8 +340,10 @@ export function configParser(data) {
 		layer.styleClause = styleClauseEl ? styleClauseEl.textContent.trim() : null;
 		layer.geometryType = geometryType;
 
-		let layerZoomMin = parseFloat(dom.getElementsByTagName('zoomMax').item(0)?.textContent);
-		let layerZoomMax = parseFloat(dom.getElementsByTagName('zoomMin').item(0)?.textContent);
+		const layerMinScale = getLayerZoomValue(dom, 'zoomMin');
+		const layerMaxScale = getLayerZoomValue(dom, 'zoomMax');
+		let layerZoomMin = layerMaxScale;
+		let layerZoomMax = layerMinScale;
 		layerZoomMin = getZoomFromMeters(layerZoomMin, map);
 		layerZoomMax = getZoomFromMeters(layerZoomMax, map);
 		if (isNaN(layerZoomMin)) layerZoomMin = 0;
@@ -350,8 +373,8 @@ export function configParser(data) {
 		layer.styleTypeColumn = styleTypeColumn;
 		layer.labelColumn = labelColumn;
 
-		layer.minZoom = parseFloat(dom.getElementsByTagName('zoomMax').item(0)?.textContent);
-		layer.maxZoom = parseFloat(dom.getElementsByTagName('zoomMin').item(0)?.textContent);
+		layer.minZoom = layerMaxScale;
+		layer.maxZoom = layerMinScale;
 
 		let enabled = true;
 		if (typeof dom.getElementsByTagName('layerDb').item(0) != 'undefined') {
@@ -400,8 +423,8 @@ export async function pointStyleParse(dom) {
 	async function parsePointDekstopStyle(domStyle) {
 		const style = new Style({});
 
-		style.zoomMin = parseFloat(domStyle.getElementsByTagName('zoomMax').item(0)?.textContent);
-		style.zoomMax = parseFloat(domStyle.getElementsByTagName('zoomMin').item(0)?.textContent);
+		style.zoomMin = getDirectZoomValue(domStyle, 'zoomMax');
+		style.zoomMax = getDirectZoomValue(domStyle, 'zoomMin');
 
 		const iconStyle = domStyle.getElementsByTagName('IconStyle').item(0);
 		if (iconStyle) {
@@ -562,8 +585,8 @@ export function polygonStyleParse(dom) {
 	function parsePolygonDekstopStyle(domStyle) {
 		const style = new Style({});
 
-		style.zoomMin = parseFloat(domStyle.getElementsByTagName('zoomMax').item(0)?.textContent);
-		style.zoomMax = parseFloat(domStyle.getElementsByTagName('zoomMin').item(0)?.textContent);
+		style.zoomMin = getDirectZoomValue(domStyle, 'zoomMax');
+		style.zoomMax = getDirectZoomValue(domStyle, 'zoomMin');
 
 		const polyStyle = domStyle.getElementsByTagName('PolyStyle').item(0);
 		const color = polyStyle.getElementsByTagName('color').item(0)?.textContent || '#000000';
@@ -637,8 +660,8 @@ export function lineStyleParse(dom) {
 	function parseLineDekstopStyle(domStyle) {
 		const style = new Style({});
 
-		style.zoomMin = parseFloat(domStyle.getElementsByTagName('zoomMax').item(0)?.textContent);
-		style.zoomMax = parseFloat(domStyle.getElementsByTagName('zoomMin').item(0)?.textContent);
+		style.zoomMin = getDirectZoomValue(domStyle, 'zoomMax');
+		style.zoomMax = getDirectZoomValue(domStyle, 'zoomMin');
 
 		const lineStyle = domStyle.getElementsByTagName('LineStyle').item(0);
 		const color = lineStyle.getElementsByTagName('color').item(0).textContent;

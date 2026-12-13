@@ -96,6 +96,12 @@ export function useDrawGeometry({ map }) {
 
 		const feature = currentFeatureRef.current;
 		const updatedGeometry = feature.getGeometry();
+		const originalGeometry = feature.get('originalGeometry');
+		const geometryChanged =
+			!originalGeometry ||
+			originalGeometry.getType() !== updatedGeometry.getType() ||
+			JSON.stringify(originalGeometry.getCoordinates()) !==
+				JSON.stringify(updatedGeometry.getCoordinates());
 
 		feature.unset('originalGeometry');
 
@@ -105,7 +111,9 @@ export function useDrawGeometry({ map }) {
 		setAcceptButtonDisabled(true);
 		setCanReset(false);
 
-		finishEditingGeometry();
+		if (geometryChanged) {
+			finishEditingGeometry();
+		}
 
 		return { feature, geometry: updatedGeometry };
 	}, [clearInteractions]);
