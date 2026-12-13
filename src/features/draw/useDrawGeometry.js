@@ -3,6 +3,8 @@ import { Draw, Modify } from 'ol/interaction.js';
 import Collection from 'ol/Collection.js';
 import VectorSource from 'ol/source/Vector';
 import { finishEditingGeometry } from '../../components/InfoAttributeView/store';
+import { showAlert } from '../../store/modalDialog.js';
+import { interpolateInsertedRouteZ } from './interpolateInsertedRouteZ.js';
 
 export function useDrawGeometry({ map }) {
 	const [isDrawing, setIsDrawing] = useState(false);
@@ -46,6 +48,23 @@ export function useDrawGeometry({ map }) {
 			const modify = new Modify({
 				source: tempSource,
 			});
+			if (layer.id === 'pods_route') {
+				let geometryBeforeModify = null;
+				modify.on('modifystart', () => {
+					geometryBeforeModify = feature.getGeometry().clone();
+				});
+				modify.on('modifyend', () => {
+					if (!geometryBeforeModify) return;
+					try {
+						interpolateInsertedRouteZ(geometryBeforeModify, feature.getGeometry());
+					} catch (error) {
+						feature.setGeometry(geometryBeforeModify);
+						showAlert('Ошибка редактирования маршрута', error.message);
+					} finally {
+						geometryBeforeModify = null;
+					}
+				});
+			}
 
 			modifyInteractionRef.current = modify;
 			currentFeatureRef.current = feature;
@@ -130,7 +149,7 @@ export function useDrawGeometry({ map }) {
 			setCanReset(false);
 			setShowUndoButton(false);
 			setAcceptButtonDisabled(true);
-	
+
 			const draw = new Draw({ source, type: geometryType, stopClick: true });
 
 			draw.set('layer', layer);
