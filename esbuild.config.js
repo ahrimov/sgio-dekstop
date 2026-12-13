@@ -9,9 +9,10 @@ function htmlPlugin(distDir, watchTemplate = false) {
   const writeHtml = () => {
     if (!fs.existsSync(distDir)) fs.mkdirSync(distDir, { recursive: true });
     const htmlTemplate = fs.readFileSync('./public/index.html', 'utf8');
+    const { version } = JSON.parse(fs.readFileSync('./package.json', 'utf8'));
     fs.writeFileSync(
       path.join(distDir, 'index.html'),
-      htmlTemplate.replace(
+      htmlTemplate.replace('%APP_VERSION%', version).replace(
         '</body>',
         `<link rel="stylesheet" href="index.css">\n<script src="index.js"></script></body>`
       )
