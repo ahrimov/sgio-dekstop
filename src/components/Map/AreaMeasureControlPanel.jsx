@@ -18,7 +18,7 @@ export const AreaMeasureControlPanel = ({ currentArea }) => {
 			</CloseButton>
 			<Flex vertical gap={4} style={{ width: '100%' }}>
 				<Flex justify="center">
-					<Text style={{ color: 'rgb(17, 102, 162)', fontWeight: 'bold' }}>
+					<Text style={{ color: 'rgb(17, 102, 162)', fontWeight: 400 }}>
 						Измерение площади
 					</Text>
 				</Flex>

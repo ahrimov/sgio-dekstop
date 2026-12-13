@@ -288,7 +288,7 @@ const WindowHeader = styled.div`
 
 const WindowTitle = styled.span`
 	color: white;
-	font-weight: ${props => (props.$compact ? '500' : '600')};
+	font-weight: 400;
 	max-width: ${props => (props.$titleWidth ? props.$titleWidth : '220px')};
 	overflow: hidden;
 	text-overflow: ellipsis;

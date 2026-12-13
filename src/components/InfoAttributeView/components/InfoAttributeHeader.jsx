@@ -111,7 +111,7 @@ const ControlButton = styled.button`
 
 const LayerTitle = styled.span`
 	color: white;
-	font-weight: 600;
+	font-weight: 400;
 	flex: 1;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -121,7 +121,7 @@ const LayerTitle = styled.span`
 `;
 
 const MetricsText = styled.span`
-	font-weight: 500;
+	font-weight: 400;
 	font-size: 16px;
 	padding-left: 3px;
 `;
